@@ -1,39 +1,78 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [main]
+    branches: [ "main" ]
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+          cache: "npm"
 
-      - name: Setup Java 17
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Install dependencies & init Android project
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Add Android platform if missing
         run: |
-          npm install
           if [ ! -d "android" ]; then
             npx cap add android
           fi
-          npx cap sync android
 
-      - name: Build debug APK
+      - name: Apply custom launcher icon
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - <<'EOF'
+          from pathlib import Path
+          from PIL import Image
+
+          src_path = Path("assets/icon/download.jpeg")
+          if not src_path.exists():
+              raise SystemExit("Missing assets/icon/download.jpeg")
+
+          src = Image.open(src_path).convert("RGBA")
+          sizes = {
+              "mdpi": 48,
+              "hdpi": 72,
+              "xhdpi": 96,
+              "xxhdpi": 144,
+              "xxxhdpi": 192,
+          }
+          for dens, px in sizes.items():
+              out_dir = Path(f"android/app/src/main/res/mipmap-{dens}")
+              out_dir.mkdir(parents=True, exist_ok=True)
+              resized = src.resize((px, px), Image.Resampling.LANCZOS)
+              resized.save(out_dir / "ic_launcher.png")
+              resized.save(out_dir / "ic_launcher_round.png")
+          EOF
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
+      - name: Sync Capacitor Android
+        run: npx cap sync android
+
+      - name: Build Debug APK
         working-directory: android
-        run: ./gradlew assembleDebug
+        run: chmod +x gradlew && ./gradlew assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
