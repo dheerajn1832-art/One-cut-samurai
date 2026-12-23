@@ -45,9 +45,9 @@ jobs:
           from pathlib import Path
           from PIL import Image
 
-          src_path = Path("assets/icon/download.jpeg")
+          src_path = Path("download.jpeg")
           if not src_path.exists():
-              raise SystemExit("Missing assets/icon/download.jpeg")
+              raise SystemExit("Missing download.jpeg")
 
           src = Image.open(src_path).convert("RGBA")
           sizes = {
