@@ -1249,13 +1249,13 @@
       /* Match & Iaido Clash State */
       var match = {
         active: false,
-        mode: "solo", // "solo" | "2p" | "room"
+        mode: "solo",
         difficulty: "normal",
         round: 1,
         score1: 0,
         score2: 0,
         results: [],
-        phase: "idle", // "idle" | "countdown" | "go" | "clash" | "summary"
+        phase: "idle",
         goAt: 0,
         p1CutMs: null,
         p2CutMs: null,
@@ -1614,7 +1614,6 @@
         match.results.push(winner);
         updateHud();
 
-        /* Dramatic ~920ms Iaido cutting sequence */
         clash.active = true;
         clash.startMs = performance.now();
         clash.winner = winner;
@@ -1690,7 +1689,6 @@
         }
         if (aBtn) aBtn.textContent = s.matchOver ? "REMATCH" : "NEXT ROUND";
 
-        /* Show Watch Ad • Extra Life on EVERY Solo Duel round loss */
         if (adWrap) {
           adWrap.style.display = (match.mode === "solo" && s.winner === "p2") ? "block" : "none";
         }
@@ -1821,15 +1819,14 @@
             refreshUI();
             showToast("Unlocked " + found.name);
           }
-   } else if (act === "watchAdExtraLife") {
-  if (window.OneCutBridge && typeof window.OneCutBridge.showRewardedAd === "function") {
-    window.OneCutBridge.showRewardedAd("extra_life", function() {
-      grantExtraLife();
-    });
-  } else {
-    showToast("Rewarded ad not ready yet.");
-  }
-}
+        } else if (act === "watchAdExtraLife") {
+          if (window.OneCutBridge && typeof window.OneCutBridge.showRewardedAd === "function") {
+            window.OneCutBridge.showRewardedAd("extra_life", function () {
+              grantExtraLife();
+            });
+          } else {
+            runSimulatedRewardedAd(grantExtraLife);
+          }
         } else if (act === "nextRoundOrRematch") {
           var s = match.lastSummary;
           if (!s || s.matchOver) startMatch(match.mode, match.difficulty);
@@ -1951,7 +1948,6 @@
         ctx.restore();
       }
 
-      /* Upgraded dark armored sprite-sheet-style Samurai */
       function drawArmoredSamurai(x, y, scale, flipX, rotateDeg, pose, accentColor, bladeColor, flash, offX, breath) {
         if (!ctx) return;
         ctx.save();
@@ -1960,7 +1956,6 @@
         if (flipX) ctx.scale(-1, 1);
         ctx.scale(scale, scale);
 
-        /* Recoil / lean by pose */
         if (pose === "draw") ctx.rotate(0.11);
         else if (pose === "slash") ctx.rotate(0.24);
         else if (pose === "recoil") ctx.rotate(-0.28);
@@ -1969,13 +1964,11 @@
         var armorMid = flash > 0.5 ? "#fde68a" : "#251f26";
         var lace = accentColor;
 
-        /* Ground oval shadow */
         ctx.fillStyle = "rgba(0,0,0,0.52)";
         ctx.beginPath();
         ctx.ellipse(0, 62, 46, 11, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        /* Flowing dark haori / back cloak */
         ctx.fillStyle = "rgba(20, 14, 18, 0.72)";
         ctx.beginPath();
         ctx.moveTo(-20, -24);
@@ -1984,12 +1977,10 @@
         ctx.closePath();
         ctx.fill();
 
-        /* Pleated Hakama legs & Shin guards (Suneate) */
         var stanceSpread = pose === "draw" ? 26 : (pose === "slash" ? 32 : 20);
         ctx.fillStyle = armorDark;
         ctx.strokeStyle = lace;
         ctx.lineWidth = 1.4;
-        // Left leg
         ctx.beginPath();
         ctx.moveTo(-8, 12);
         ctx.lineTo(-stanceSpread - 8, 56);
@@ -1998,7 +1989,7 @@
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        // Right leg
+
         ctx.beginPath();
         ctx.moveTo(8, 12);
         ctx.lineTo(stanceSpread - 6, 56);
@@ -2008,7 +1999,6 @@
         ctx.fill();
         ctx.stroke();
 
-        /* Layered Kusazuri waist tassets */
         for (var k = 0; k < 3; k++) {
           var ty = 6 + k * 8;
           ctx.fillStyle = k % 2 === 0 ? armorDark : armorMid;
@@ -2023,7 +2013,6 @@
           ctx.stroke();
         }
 
-        /* Armored Chest (Do) with horizontal lacing lines */
         ctx.fillStyle = armorMid;
         ctx.strokeStyle = lace;
         ctx.lineWidth = 1.6;
@@ -2044,11 +2033,9 @@
           ctx.stroke();
         }
 
-        /* Obi sash */
         ctx.fillStyle = lace;
         ctx.fillRect(-19, 2, 38, 6);
 
-        /* Tucked Katana Scabbard (Saya) */
         ctx.strokeStyle = "#0b090c";
         ctx.lineWidth = 4.5;
         ctx.beginPath();
@@ -2062,18 +2049,15 @@
         ctx.lineTo(-34, 19);
         ctx.stroke();
 
-        /* Layered Sode shoulder plates */
         ctx.fillStyle = armorDark;
         ctx.strokeStyle = lace;
         ctx.lineWidth = 1.5;
-        // Left sode
         ctx.fillRect(-35, -26, 15, 24);
         ctx.strokeRect(-35, -26, 15, 24);
         ctx.beginPath();
         ctx.moveTo(-35, -18); ctx.lineTo(-20, -18);
         ctx.moveTo(-35, -10); ctx.lineTo(-20, -10);
         ctx.stroke();
-        // Right sode
         ctx.fillRect(20, -26, 15, 24);
         ctx.strokeRect(20, -26, 15, 24);
         ctx.beginPath();
@@ -2081,7 +2065,6 @@
         ctx.moveTo(20, -10); ctx.lineTo(35, -10);
         ctx.stroke();
 
-        /* Menpo menacing face mask */
         ctx.fillStyle = "#0b090b";
         ctx.fillRect(-11, -43, 22, 16);
         ctx.strokeStyle = lace;
@@ -2089,12 +2072,10 @@
         ctx.beginPath();
         ctx.moveTo(-7, -33); ctx.lineTo(7, -33);
         ctx.stroke();
-        // Glowing fierce eyes
         ctx.fillStyle = lace;
         ctx.fillRect(-7, -40, 4, 2);
         ctx.fillRect(3, -40, 4, 2);
 
-        /* Kabuto helmet dome + shikoro neck guard */
         ctx.fillStyle = armorDark;
         ctx.strokeStyle = lace;
         ctx.lineWidth = 1.6;
@@ -2112,7 +2093,6 @@
         ctx.fill();
         ctx.stroke();
 
-        /* Horned Maedate crest */
         ctx.strokeStyle = "#fde047";
         ctx.lineWidth = 3.2;
         ctx.beginPath();
@@ -2122,11 +2102,9 @@
         ctx.quadraticCurveTo(20, -82, 30, -64);
         ctx.stroke();
 
-        /* Katana blade & pose-specific arcs */
         ctx.strokeStyle = bladeColor;
         ctx.lineCap = "round";
         if (pose === "slash") {
-          // Dramatic overhead/forward iaido slash arc
           ctx.lineWidth = 7;
           ctx.beginPath();
           ctx.moveTo(-18, -56);
@@ -2139,7 +2117,6 @@
           ctx.quadraticCurveTo(42, -30, 86, 6);
           ctx.stroke();
         } else if (pose === "draw") {
-          // Hand-on-hilt crouch draw glint
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.moveTo(6, 6);
@@ -2150,14 +2127,12 @@
           ctx.arc(12, 5, 4, 0, Math.PI * 2);
           ctx.fill();
         } else if (pose === "recoil") {
-          // Dropping blade on defeat
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.moveTo(8, 12);
           ctx.lineTo(36, 48);
           ctx.stroke();
         } else {
-          // Ready idle katana resting near hip
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.moveTo(10, 6);
@@ -2185,7 +2160,6 @@
             clash.shake *= 0.88;
           }
 
-          /* Sky gradient */
           var sky = ctx.createLinearGradient(0, 0, 0, viewH);
           sky.addColorStop(0, theme.skyTop);
           sky.addColorStop(0.54, theme.skyMid);
@@ -2194,7 +2168,6 @@
           ctx.fillStyle = sky;
           ctx.fillRect(0, 0, viewW, viewH);
 
-          /* Pulsing sun / moon */
           var sunX = viewW * 0.5;
           var sunY = viewH * 0.34;
           var sunR = Math.min(viewW, viewH) * (0.16 + Math.sin(t * 0.9) * 0.008);
@@ -2207,7 +2180,6 @@
           ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
           ctx.fill();
 
-          /* Parallax far mountains */
           ctx.fillStyle = theme.mtnFar;
           ctx.beginPath();
           ctx.moveTo(0, viewH);
@@ -2220,10 +2192,8 @@
           ctx.closePath();
           ctx.fill();
 
-          /* Torii gate silhouette */
           drawToriiGate(viewW * 0.5, viewH * 0.72, Math.max(0.85, viewW / 440));
 
-          /* Near mountain ridge */
           ctx.fillStyle = theme.mtnNear;
           ctx.beginPath();
           ctx.moveTo(0, viewH);
@@ -2236,16 +2206,13 @@
           ctx.closePath();
           ctx.fill();
 
-          /* Swaying bamboo */
           drawBamboo(t);
 
-          /* Ground haze reflection */
           ctx.fillStyle = theme.sunGlow;
           ctx.globalAlpha = 0.22 + Math.sin(t * 2.2) * 0.06;
           ctx.fillRect(0, viewH * 0.82, viewW, viewH * 0.18);
           ctx.globalAlpha = 1;
 
-          /* Glowing rising embers */
           ctx.fillStyle = theme.ember;
           for (var i = 0; i < embers.length; i++) {
             var em = embers[i];
@@ -2258,7 +2225,6 @@
             ctx.fill();
           }
 
-          /* Falling sakura petals */
           ctx.fillStyle = theme.petal;
           for (var p = 0; p < petals.length; p++) {
             var pt = petals[p];
@@ -2274,7 +2240,6 @@
             ctx.restore();
           }
 
-          /* Fighters (Active Duel) */
           if (match.active) {
             var scale = Math.max(0.84, Math.min(1.24, viewW / 420));
             var slashNow = clash.active && (ms - clash.startMs) < CLASH_TOTAL_MS;
@@ -2341,20 +2306,5 @@
       renderFrame(performance.now());
     })();
   </script>
-<script>
-  (function () {
-    const box = document.createElement('div');
-    box.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:999999;background:rgba(0,0,0,.85);color:#fff;font:12px monospace;padding:8px;border-radius:6px;pointer-events:none;';
-    box.textContent = 'Probe ready';
-    document.body.appendChild(box);
-    window.addEventListener('error', (e) => {
-      box.textContent = 'ERR: ' + e.message + ' @' + e.lineno;
-    });
-    document.addEventListener('pointerdown', (e) => {
-      const id = e.target && (e.target.id || e.target.className || e.target.tagName);
-      box.textContent = 'HIT: ' + id;
-    }, true);
-  })();
-</script>
 </body>
 </html>
