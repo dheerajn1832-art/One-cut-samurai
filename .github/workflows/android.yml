@@ -38,6 +38,26 @@ jobs:
             npx cap add android
           fi
 
+      - name: Inject AdMob App ID into AndroidManifest.xml
+        run: |
+          python3 - <<'EOF'
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text(encoding="utf-8")
+          meta_tag = (
+              '\n        <meta-data\n'
+              '            android:name="com.google.android.gms.ads.APPLICATION_ID"\n'
+              '            android:value="ca-app-pub-3940256099942544~3347511713" />\n'
+          )
+          if "com.google.android.gms.ads.APPLICATION_ID" not in text:
+              text = text.replace("</application>", meta_tag + "    </application>", 1)
+              manifest.write_text(text, encoding="utf-8")
+              print("Injected AdMob App ID")
+          else:
+              print("AdMob App ID already present")
+          EOF
+
       - name: Apply custom launcher icon
         run: |
           python3 -m pip install --quiet pillow
