@@ -3,2401 +3,604 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>One-Cut Samurai v27</title>
+  <title>One-Cut Samurai</title>
   <style>
     :root {
-      --bg-void: #0b0507;
-      --gold: #f5c451;
+      --bg: #0c0d10;
+      --panel: #16181f;
+      --border: #2b2f3a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
       --crimson: #e11d48;
-      --emerald: #34d399;
-      --cyan: #38bdf8;
-      --cream: #fef3c7;
+      --gold: #f59e0b;
+      --emerald: #10b981;
     }
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-    html, body {
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
       margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background-color: #0b0507;
-      color: #fef3c7;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    /* Layer 0: Always-visible vibrant animated CSS backdrop */
-    #cssBackdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(circle at 50% 34%, rgba(251, 191, 36, 0.36) 0%, rgba(225, 29, 72, 0.24) 30%, rgba(45, 9, 20, 0.94) 68%, #090406 100%),
-        linear-gradient(180deg, #420c1a 0%, #7f1d1d 42%, #240811 72%, #090406 100%);
-      animation: skyBreath 8s ease-in-out infinite alternate;
-    }
-    #cssBackdrop[data-arena="moonlight"] {
-      background:
-        radial-gradient(circle at 50% 30%, rgba(186, 230, 253, 0.32) 0%, rgba(30, 64, 175, 0.24) 34%, rgba(6, 16, 28, 0.96) 72%, #030810 100%),
-        linear-gradient(180deg, #071929 0%, #0f3a4d 46%, #071722 76%, #03080e 100%);
-    }
-    #cssBackdrop[data-arena="eclipse"] {
-      background:
-        radial-gradient(circle at 50% 32%, rgba(248, 113, 113, 0.42) 0%, rgba(153, 27, 27, 0.3) 32%, rgba(24, 6, 10, 0.95) 70%, #060204 100%),
-        linear-gradient(180deg, #1b0509 0%, #4c0519 46%, #140407 76%, #050203 100%);
-    }
-    #cssBackdrop[data-arena="storm"] {
-      background:
-        radial-gradient(circle at 50% 28%, rgba(167, 139, 250, 0.3) 0%, rgba(55, 48, 163, 0.24) 34%, rgba(15, 13, 28, 0.96) 72%, #05040b 100%),
-        linear-gradient(180deg, #121024 0%, #2b264e 46%, #121024 76%, #05040a 100%);
-    }
-    #cssBackdrop::before {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 34%;
-      width: 260px;
-      height: 260px;
-      margin-left: -130px;
-      margin-top: -130px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(254, 243, 199, 0.32), rgba(245, 196, 81, 0.12) 45%, transparent 72%);
-      animation: haloPulse 4.5s ease-in-out infinite alternate;
-    }
-    #cssBackdrop::after {
-      content: "";
-      position: absolute;
-      inset: -15%;
-      background-image:
-        radial-gradient(2px 2px at 20% 30%, rgba(253, 224, 71, 0.5), transparent),
-        radial-gradient(2px 2px at 72% 24%, rgba(251, 113, 133, 0.45), transparent),
-        radial-gradient(2px 2px at 44% 68%, rgba(254, 243, 199, 0.4), transparent),
-        radial-gradient(2px 2px at 84% 72%, rgba(245, 196, 81, 0.45), transparent);
-      background-size: 220px 220px;
-      animation: cssDrift 18s linear infinite;
-      opacity: 0.72;
-    }
-    @keyframes skyBreath {
-      0% { filter: brightness(0.94) saturate(1.02); }
-      100% { filter: brightness(1.12) saturate(1.22); }
-    }
-    @keyframes haloPulse {
-      0% { transform: scale(0.92); opacity: 0.7; }
-      100% { transform: scale(1.14); opacity: 1; }
-    }
-    @keyframes cssDrift {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(-40px, -60px, 0); }
-    }
-
-    /* Layer 1: Full-screen parallax canvas */
-    #arena {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      display: block;
-      pointer-events: none;
-    }
-
-    /* Extra Life Flash Banner */
-    #lifeFlash {
-      position: fixed;
-      inset: 0;
-      z-index: 25;
-      display: none;
-      align-items: center;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b1e29, var(--bg) 65%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
       justify-content: center;
-      pointer-events: none;
-      background: radial-gradient(circle, rgba(253, 224, 71, 0.28), rgba(52, 211, 153, 0.12) 55%, transparent 78%);
-    }
-    #lifeFlash.show {
-      display: flex;
-      animation: flashFade 1.15s ease-out forwards;
-    }
-    .life-flash-text {
-      padding: 14px 26px;
-      border-radius: 999px;
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 0.1em;
-      color: #1a0b04;
-      background: linear-gradient(135deg, #fef08a, #f5c451 55%, #34d399);
-      box-shadow: 0 0 40px rgba(245, 196, 81, 0.75);
-      border: 2px solid #fffbeb;
-    }
-    @keyframes flashFade {
-      0% { opacity: 0; transform: scale(0.85); }
-      20% { opacity: 1; transform: scale(1.04); }
-      75% { opacity: 1; transform: scale(1); }
-      100% { opacity: 0; transform: scale(1.08); }
-    }
-
-    /* Duel Swipe/Tap Zones (z-index: 5, strictly gated off on menu/modals) */
-    #p2Zone {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 50%;
-      z-index: 5;
-      display: none;
-      touch-action: none;
-    }
-    #tapZone {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 100%;
-      z-index: 5;
-      display: none;
-      touch-action: none;
-    }
-
-    /* Main Menu (visible immediately on first paint) */
-    #menuScreen {
-      position: fixed;
-      inset: 0;
-      z-index: 12;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      align-items: center;
       padding: 16px;
-      pointer-events: none;
     }
-    #menuScreen.hidden {
-      display: none;
-    }
-    .menu-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      pointer-events: auto;
-    }
-    .menu-top-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .menu-top-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .menu-hero {
-      text-align: center;
-      margin: auto 0;
-      padding: 8px 0;
-    }
-    .kicker {
-      display: inline-block;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.16em;
-      color: #fde68a;
-      background: rgba(38, 10, 18, 0.84);
-      border: 1px solid rgba(245, 196, 81, 0.42);
-      margin-bottom: 12px;
-    }
-    .game-title {
-      margin: 0;
-      font-size: clamp(38px, 10.5vw, 62px);
-      line-height: 0.96;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      color: #fffbeb;
-      text-shadow: 0 6px 26px rgba(0, 0, 0, 0.85), 0 0 28px rgba(225, 29, 72, 0.48);
-    }
-    .version-badge {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      color: #f5c451;
-      background: rgba(15, 6, 9, 0.78);
-      border: 1px solid rgba(245, 196, 81, 0.35);
-    }
-    .stats-line {
-      margin-top: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      color: rgba(254, 243, 199, 0.92);
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
-    }
-    .menu-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      max-width: 440px;
+    .app {
       width: 100%;
-      margin: 0 auto 8px;
-      pointer-events: auto;
-    }
-    .menu-row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    /* Pills & Buttons */
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 7px 11px;
-      border-radius: 999px;
-      background: rgba(20, 7, 12, 0.88);
-      border: 1px solid rgba(245, 196, 81, 0.38);
-      color: #fef3c7;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: rgba(20, 7, 12, 0.9);
-      border: 1px solid rgba(245, 196, 81, 0.45);
-      color: #f5c451;
-      font-size: 18px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .btn {
-      width: 100%;
-      border-radius: 16px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      border: 1px solid rgba(245, 196, 81, 0.55);
-      transition: transform 0.08s ease;
-    }
-    .btn:active {
-      transform: scale(0.97);
-    }
-    .btn-primary {
-      padding: 15px 18px;
-      font-size: 15px;
-      color: #fff7ed;
-      background: linear-gradient(135deg, #e11d48 0%, #881337 58%, #260711 100%);
-      box-shadow: 0 10px 28px rgba(225, 29, 72, 0.4);
-    }
-    .btn-dark {
-      padding: 12px 12px;
-      font-size: 12px;
-      color: #fef3c7;
-      background: linear-gradient(180deg, rgba(36, 12, 20, 0.95), rgba(14, 5, 9, 0.96));
-    }
-    .btn-dark.active-tab, .btn-dark.selected-arena {
-      border-color: #34d399;
-      color: #d1fae5;
-      box-shadow: 0 0 14px rgba(52, 211, 153, 0.25);
-    }
-    .btn-gold {
-      padding: 13px 14px;
-      font-size: 13px;
-      color: #1c0d04;
-      background: linear-gradient(135deg, #fef08a, #f5c451 55%, #d97706);
-      border-color: #fef9c3;
-      box-shadow: 0 8px 24px rgba(245, 196, 81, 0.35);
-    }
-    .btn-ad-glow {
-      padding: 14px 16px;
-      font-size: 13px;
-      color: #1c0d04;
-      background: linear-gradient(135deg, #fef08a, #f5c451 50%, #fbbf24);
-      border: 2px solid #fffbeb;
-      box-shadow: 0 0 22px rgba(245, 196, 81, 0.6);
-      animation: adPulse 1.5s ease-in-out infinite alternate;
-    }
-    @keyframes adPulse {
-      0% { box-shadow: 0 0 14px rgba(245, 196, 81, 0.45); transform: scale(1); }
-      100% { box-shadow: 0 0 28px rgba(253, 224, 71, 0.85); transform: scale(1.02); }
-    }
-
-    /* Duel HUD */
-    #hudLayer {
-      position: fixed;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 14px;
-    }
-    #hudBar {
-      display: none;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-    }
-    #hudBar.active {
-      display: flex;
-    }
-    .interactive {
-      pointer-events: auto;
-    }
-    .hud-score {
-      background: rgba(18, 7, 11, 0.88);
-      border: 1px solid rgba(245, 196, 81, 0.42);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 12px;
-      font-weight: 800;
-    }
-    .round-dots {
-      display: inline-flex;
-      gap: 5px;
-      align-items: center;
-      padding: 7px 10px;
-      border-radius: 999px;
-      background: rgba(18, 7, 11, 0.88);
-      border: 1px solid rgba(245, 196, 81, 0.3);
-    }
-    .rdot {
-      width: 9px;
-      height: 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-    }
-    .rdot.p1 { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
-    .rdot.p2 { background: #fb7185; box-shadow: 0 0 8px rgba(251, 113, 133, 0.7); }
-
-    /* 3-Lamp Quickdraw Gantry (lower-center ~58.5%) */
-    #gantry {
-      position: fixed;
-      left: 50%;
-      top: 58.5%;
-      transform: translate(-50%, -50%);
-      z-index: 14;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      pointer-events: none;
-    }
-    #gantry.active {
-      display: flex;
-    }
-    .lamps-row {
-      display: flex;
-      gap: 12px;
-      padding: 10px 16px;
-      border-radius: 999px;
-      background: rgba(12, 5, 8, 0.92);
-      border: 2px solid rgba(245, 196, 81, 0.58);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
-    }
-    .lamp {
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      background: #2b141b;
-      border: 2px solid rgba(255, 255, 255, 0.18);
-      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
-    }
-    .lamp.red {
-      background: #ef4444;
-      box-shadow: 0 0 18px #ef4444;
-      transform: scale(1.12);
-    }
-    .lamp.green {
-      background: #34d399;
-      box-shadow: 0 0 22px #34d399;
-      transform: scale(1.18);
-    }
-    .gantry-label {
-      padding: 4px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      background: rgba(12, 5, 8, 0.92);
-      border: 1px solid rgba(245, 196, 81, 0.45);
-      color: #fde68a;
-    }
-
-    /* 2P Mirrored Top Gantry & Independent Counter */
-    #p2Gantry {
-      position: fixed;
-      left: 50%;
-      top: 22%;
-      transform: translate(-50%, -50%) rotate(180deg);
-      z-index: 14;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      pointer-events: none;
-    }
-    #p2Gantry.active {
-      display: flex;
-    }
-    #p2StatusBadge {
-      position: fixed;
-      left: 50%;
-      top: 10%;
-      transform: translate(-50%, -50%) rotate(180deg);
-      z-index: 14;
-      display: none;
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 900;
-      background: rgba(18, 7, 11, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      color: #bae6fd;
-      pointer-events: none;
-    }
-    #p2StatusBadge.active {
-      display: block;
-    }
-
-    /* Modals (z-index: 30) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      background: rgba(5, 2, 4, 0.84);
-      pointer-events: auto;
-    }
-    .modal-backdrop.open {
-      display: flex;
-    }
-    .modal-card {
-      width: 100%;
-      max-width: 440px;
-      max-height: 86vh;
-      overflow-y: auto;
-      border-radius: 22px;
-      padding: 18px;
-      background: linear-gradient(180deg, #240c15, #100509);
-      border: 1px solid rgba(245, 196, 81, 0.48);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.88);
-      animation: cardPop 0.22s ease-out;
-    }
-    .modal-card.win-glow {
-      border-color: #34d399;
-      box-shadow: 0 0 36px rgba(52, 211, 153, 0.28), 0 24px 60px rgba(0, 0, 0, 0.88);
-    }
-    .modal-card.loss-glow {
-      border-color: #fb7185;
-      box-shadow: 0 0 36px rgba(225, 29, 72, 0.3), 0 24px 60px rgba(0, 0, 0, 0.88);
-    }
-    @keyframes cardPop {
-      0% { opacity: 0; transform: translateY(14px) scale(0.95); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    .modal-title {
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      color: #fde68a;
-    }
-    .store-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .store-item {
-      border-radius: 16px;
-      padding: 10px;
-      background: rgba(12, 4, 7, 0.88);
-      border: 1px solid rgba(245, 196, 81, 0.28);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      text-align: center;
-    }
-    .store-item.equipped {
-      border-color: #34d399;
-      box-shadow: 0 0 14px rgba(52, 211, 153, 0.25);
-    }
-    .arena-pills {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-    .settings-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .settings-panel {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .settings-panel.active {
-      display: flex;
-    }
-    .setting-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(12, 4, 7, 0.72);
-      border: 1px solid rgba(245, 196, 81, 0.22);
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .field-input {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(245, 196, 81, 0.45);
-      background: #0c0407;
-      color: #fef3c7;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .room-code-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 14px;
-      background: rgba(10, 4, 7, 0.9);
-      border: 1px dashed rgba(245, 196, 81, 0.65);
-    }
-    .room-code-text {
-      font-family: monospace;
-      font-size: 24px;
-      font-weight: 900;
-      letter-spacing: 0.2em;
-      color: #fde047;
-    }
-    .stat-bar-bg {
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-      margin-top: 4px;
-    }
-    .stat-bar-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #f5c451, #34d399);
-      transition: width 0.38s ease;
-    }
-
-    /* Simulated Rewarded Ad Overlay (z-index: 45) */
-    #adOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 45;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(6, 2, 4, 0.94);
-    }
-    #adOverlay.open {
-      display: flex;
-    }
-    .ad-box {
-      width: 100%;
-      max-width: 380px;
-      border-radius: 20px;
-      padding: 20px;
-      text-align: center;
-      background: linear-gradient(180deg, #1f0c14, #0d0407);
-      border: 2px solid #f5c451;
-      box-shadow: 0 0 40px rgba(245, 196, 81, 0.35);
-    }
-    .ad-bar-bg {
-      width: 100%;
-      height: 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-      margin: 14px 0 8px;
-    }
-    .ad-bar-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, #e11d48, #f5c451, #34d399);
-    }
-
-    /* Toast */
-    #toast {
-      position: fixed;
-      left: 50%;
-      bottom: 24px;
-      transform: translateX(-50%);
-      z-index: 40;
-      padding: 9px 16px;
-      border-radius: 999px;
-      background: rgba(18, 7, 11, 0.96);
-      border: 1px solid rgba(245, 196, 81, 0.65);
-      color: #fef3c7;
-      font-size: 12px;
-      font-weight: 800;
-      display: none;
-      pointer-events: none;
-    }
-    #toast.show {
-      display: block;
-    }
-
-    /* Crash Overlay (z-index: 9999) */
-    #crashOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(8, 3, 5, 0.97);
-    }
-    #crashOverlay.open {
-      display: flex;
-    }
-    .crash-box {
-      width: 100%;
-      max-width: 420px;
+      max-width: 460px;
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 18px;
       padding: 18px;
-      background: #1d090f;
-      border: 2px solid #f5c451;
-      color: #fef3c7;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
     }
-    .crash-msg {
-      font-family: monospace;
-      font-size: 12px;
-      color: #fca5a5;
-      background: rgba(0, 0, 0, 0.5);
-      padding: 10px;
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    h1 { margin: 0; font-size: 20px; letter-spacing: 0.4px; }
+    .badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #232734;
+      color: var(--gold);
+      border: 1px solid #383e52;
+    }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+    input, button {
       border-radius: 10px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      margin: 10px 0 14px;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 11px 12px;
+    }
+    input {
+      flex: 1;
+      background: #0d0f14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      text-align: center;
+    }
+    button {
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      background: var(--crimson);
+    }
+    button.secondary { background: #262a37; border: 1px solid #393f52; }
+    button.ghost { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .arena {
+      margin-top: 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #0b0c10;
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: 250px; }
+    .hud {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      background: #12141b;
+    }
+    .cut-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 18px;
+      font-size: 20px;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #f43f5e, #be123c);
+    }
+    .cut-btn.go { background: linear-gradient(180deg, #34d399, #059669); color: #052e16; }
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 36px;
+      line-height: 1.4;
+    }
+    .ad-bar {
+      margin-top: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px dashed #3a4054;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
   </style>
 </head>
 <body>
-  <!-- Layer 0: Vibrant animated CSS backdrop -->
-  <div id="cssBackdrop" data-arena="crimson"></div>
-
-  <!-- Layer 1: Full-screen parallax ink-wash canvas -->
-  <canvas id="arena"></canvas>
-
-  <!-- Extra Life Granted flash -->
-  <div id="lifeFlash"><div class="life-flash-text">EXTRA LIFE GRANTED!</div></div>
-
-  <!-- 2P Tabletop Top Zone & Mirrored Gantry -->
-  <div id="p2Zone"></div>
-  <div id="p2StatusBadge">P2 • TOP HALF (180°)</div>
-  <div id="p2Gantry">
-    <div class="lamps-row">
-      <div class="lamp" id="p2Lamp1"></div>
-      <div class="lamp" id="p2Lamp2"></div>
-      <div class="lamp" id="p2Lamp3"></div>
+  <div class="app">
+    <div class="top">
+      <h1>One-Cut Samurai</h1>
+      <span class="badge" id="modeBadge">LOBBY</span>
     </div>
-    <div class="gantry-label" id="p2GantryLabel">WAIT</div>
-  </div>
 
-  <!-- Primary Tap/Swipe Zone (active only during duel countdown/go) -->
-  <div id="tapZone"></div>
-
-  <!-- Main Menu (visible immediately on first paint) -->
-  <div id="menuScreen">
-    <div class="menu-top">
-      <div class="menu-top-left">
-        <span class="pill">🪙 <span id="coinVal">150</span></span>
-        <span class="pill">💎 <span id="gemVal">15</span></span>
-        <button type="button" class="pill interactive" data-action="openProfile">⛩️ <span id="profileNameVal">Ronin</span></button>
+    <div id="roomModal">
+      <div class="row">
+        <button id="createRoomBtn" type="button">CREATE ROOM</button>
+        <input id="roomCodeInput" maxlength="4" placeholder="CODE" />
+        <button id="joinRoomBtn" type="button">JOIN</button>
       </div>
-      <div class="menu-top-right">
-        <button type="button" class="icon-btn interactive" data-action="openSettings" title="Dojo Settings">⚙</button>
+      <div class="row">
+        <button id="soloAiBtn" class="secondary" type="button" style="flex:1">Solo AI</button>
+        <button id="twoPlayerBtn" class="secondary" type="button" style="flex:1">2P Same Phone</button>
       </div>
     </div>
 
-    <div class="menu-hero">
-      <div class="kicker">BEST OF 5 • 3-LAMP QUICKDRAW</div>
-      <h1 class="game-title">ONE-CUT<br>SAMURAI</h1>
-      <div class="version-badge">v27</div>
-      <div class="stats-line" id="menuStats">Wins: 0 • Best: -- • Normal • Crimson Sunset</div>
-    </div>
-
-    <div class="menu-actions">
-      <button type="button" class="btn btn-primary" data-action="openDifficulty">⚔ SOLO DUEL</button>
-      <div class="menu-row-2">
-        <button type="button" class="btn btn-dark" data-action="start2P">👥 2 PLAYERS</button>
-        <button type="button" class="btn btn-dark" data-action="openRoom">🌐 ROOM PLAY</button>
-      </div>
-      <button type="button" class="btn btn-dark" data-action="openStore">🏯 STORE &amp; TOTEMS</button>
-    </div>
-  </div>
-
-  <!-- Duel HUD -->
-  <div id="hudLayer">
-    <div id="hudBar">
-      <div style="display:flex;flex-direction:column;gap:6px;">
-        <div class="hud-score" id="hudScoreText">R1/5 • YOU 0 - 0 AI</div>
-        <div class="round-dots" id="roundDots">
-          <span class="rdot"></span><span class="rdot"></span><span class="rdot"></span><span class="rdot"></span><span class="rdot"></span>
-        </div>
-      </div>
-      <button type="button" class="icon-btn interactive" data-action="exitToMenu" title="Exit">✕</button>
-    </div>
-    <div></div>
-  </div>
-
-  <!-- Lower-Center 3-Lamp Gantry (~58.5%) -->
-  <div id="gantry">
-    <div class="lamps-row">
-      <div class="lamp" id="lamp1"></div>
-      <div class="lamp" id="lamp2"></div>
-      <div class="lamp" id="lamp3"></div>
-    </div>
-    <div class="gantry-label" id="gantryLabel">WAIT</div>
-  </div>
-
-  <!-- Solo AI Difficulty Modal -->
-  <div id="difficultyModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">SOLO AI DIFFICULTY</span>
-        <button type="button" class="icon-btn" data-action="closeModals">✕</button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <button type="button" class="btn btn-dark" data-action="startSolo" data-diff="normal">NORMAL — Balanced Reflex</button>
-        <button type="button" class="btn btn-dark" data-action="startSolo" data-diff="medium">MEDIUM — Swift Blade</button>
-        <button type="button" class="btn btn-gold" data-action="startSolo" data-diff="hard">HARD — Master Iaido</button>
+    <div class="arena" id="arena" style="display:none;">
+      <canvas id="stage" width="420" height="250"></canvas>
+      <div class="hud">
+        <span id="scoreText">P1: 0 — P2: 0</span>
+        <span id="roundText">Round 1 / 5</span>
+        <span id="roomText"></span>
       </div>
     </div>
-  </div>
 
-  <!-- Online Room Play Lobby Modal -->
-  <div id="roomModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">🌐 ONLINE ROOM LOBBY</span>
-        <button type="button" class="icon-btn" data-action="closeModals">✕</button>
-      </div>
-      <div class="setting-row" style="margin-bottom:10px;">
-        <span>Status: <span id="roomStatusText" style="color:#34d399;">Ready (Local Sim)</span></span>
-        <span id="roomPingText" style="color:#fde047;">Ping: 32ms</span>
-      </div>
-      <button type="button" class="btn btn-gold" data-action="createRoom" style="margin-bottom:10px;">CREATE ROOM CODE</button>
-      <div id="createdRoomWrap" style="display:none;margin-bottom:12px;">
-        <div class="room-code-box">
-          <span class="room-code-text" id="roomCodeDisplay">----</span>
-          <button type="button" class="btn btn-dark" data-action="copyRoomCode" style="width:auto;padding:8px 12px;">COPY</button>
-        </div>
-        <button type="button" class="btn btn-primary" data-action="startRoomDuel" style="margin-top:8px;">START ROOM DUEL</button>
-      </div>
-      <div style="height:1px;background:rgba(245,196,81,0.22);margin:10px 0;"></div>
-      <label style="display:block;font-size:11px;font-weight:800;color:#fde68a;margin-bottom:4px;">JOIN WITH 4-CHAR ROOM CODE</label>
-      <div style="display:flex;gap:8px;">
-        <input id="joinRoomInput" class="field-input" type="text" maxlength="4" placeholder="A7K2" style="text-transform:uppercase;letter-spacing:0.18em;text-align:center;" />
-        <button type="button" class="btn btn-dark" data-action="joinRoom" style="width:110px;">JOIN</button>
-      </div>
-      <div style="font-size:10px;color:rgba(254,243,199,0.65);margin-top:10px;">
-        WebSocket-ready hook: set <code>window.OneCutBridge.wsUrl</code> for live servers; falls back gracefully to instant local room duel.
-      </div>
+    <button id="cutBtn" class="cut-btn" type="button" style="display:none;">CUT!</button>
+    <div class="row" id="afterMatchRow" style="display:none;">
+      <button id="rematchBtn" type="button" style="flex:1">Rematch</button>
+      <button id="leaveBtn" class="ghost" type="button" style="flex:1">Lobby</button>
     </div>
-  </div>
 
-  <!-- Single Store & Totems Modal -->
-  <div id="storeModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">STORE &amp; TOTEMS</span>
-        <button type="button" class="icon-btn" data-action="closeModals">✕</button>
-      </div>
-      <div class="store-grid" id="storeGrid"></div>
-    </div>
-  </div>
+    <div class="status" id="status">Create a 4-letter room or join a friend to start.</div>
 
-  <!-- Categorized Dojo Settings Modal -->
-  <div id="settingsModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">DOJO SETTINGS</span>
-        <button type="button" class="icon-btn" data-action="closeModals">✕</button>
-      </div>
-      <div class="settings-tabs">
-        <button type="button" class="btn btn-dark active-tab" data-action="setSettingsTab" data-tab="audio" id="tabBtn-audio">🔊 AUDIO</button>
-        <button type="button" class="btn btn-dark" data-action="setSettingsTab" data-tab="arena" id="tabBtn-arena">🌄 ARENA</button>
-        <button type="button" class="btn btn-dark" data-action="setSettingsTab" data-tab="controls" id="tabBtn-controls">🎮 CONTROLS</button>
-        <button type="button" class="btn btn-dark" data-action="setSettingsTab" data-tab="account" id="tabBtn-account">🛠 ACCOUNT</button>
-      </div>
-
-      <!-- Audio Panel -->
-      <div class="settings-panel active" id="panel-audio">
-        <div class="setting-row">
-          <span>Master Sound</span>
-          <button type="button" class="btn btn-dark" data-action="toggleSound" id="soundToggleBtn" style="width:100px;padding:8px;">ON</button>
-        </div>
-        <div class="setting-row" style="flex-direction:column;align-items:stretch;">
-          <div style="display:flex;justify-content:space-between;">
-            <span>Volume</span>
-            <span id="volLabel">80%</span>
-          </div>
-          <input id="volumeSlider" type="range" min="0" max="100" value="80" style="width:100%;accent-color:#f5c451;" />
-        </div>
-        <div class="setting-row">
-          <span>Haptics / Vibration</span>
-          <button type="button" class="btn btn-dark" data-action="toggleHaptics" id="hapticsToggleBtn" style="width:100px;padding:8px;">ON</button>
-        </div>
-      </div>
-
-      <!-- Arena Panel -->
-      <div class="settings-panel" id="panel-arena">
-        <div class="arena-pills">
-          <button type="button" class="btn btn-dark" data-action="setArena" data-arena="crimson" id="arenaBtn-crimson">Crimson Sunset</button>
-          <button type="button" class="btn btn-dark" data-action="setArena" data-arena="moonlight" id="arenaBtn-moonlight">Moonlight Bamboo</button>
-          <button type="button" class="btn btn-dark" data-action="setArena" data-arena="eclipse" id="arenaBtn-eclipse">Blood Eclipse</button>
-          <button type="button" class="btn btn-dark" data-action="setArena" data-arena="storm" id="arenaBtn-storm">Storm Torii</button>
-        </div>
-        <div style="font-size:11px;color:rgba(254,243,199,0.72);">Built-in animated ink-wash dojo arenas only (no custom photo upload).</div>
-      </div>
-
-      <!-- Controls Panel -->
-      <div class="settings-panel" id="panel-controls">
-        <div class="setting-row">
-          <span>180° Tabletop Flip (2P Top)</span>
-          <button type="button" class="btn btn-dark" data-action="toggleFlip2P" id="flipToggleBtn" style="width:100px;padding:8px;">ON</button>
-        </div>
-        <div class="setting-row">
-          <span>Swipe / Tap Sensitivity</span>
-          <span style="color:#34d399;">High (20px swipe)</span>
-        </div>
-        <div class="setting-row">
-          <span>Quickdraw Lamp Speed</span>
-          <span style="color:#fde047;">320ms / lamp</span>
-        </div>
-      </div>
-
-      <!-- Account & Debug Panel -->
-      <div class="settings-panel" id="panel-account">
-        <div class="setting-row">
-          <span>Build Version</span>
-          <span style="color:#f5c451;">One-Cut Samurai v27</span>
-        </div>
-        <div class="setting-row">
-          <span>Tap / Error Diagnostics</span>
-          <span id="diagLine" style="color:#34d399;">Taps: 0 • Errors: 0</span>
-        </div>
-        <button type="button" class="btn btn-dark" data-action="promptResetSave" id="resetBtn">RESET PROGRESS</button>
-        <div id="resetConfirmWrap" style="display:none;gap:8px;">
-          <button type="button" class="btn btn-primary" data-action="confirmResetSave" style="padding:10px;font-size:12px;">CONFIRM RESET</button>
-          <button type="button" class="btn btn-dark" data-action="cancelResetSave" style="padding:10px;font-size:12px;">CANCEL</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Ronin Profile Modal -->
-  <div id="profileModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">RONIN PROFILE</span>
-        <button type="button" class="icon-btn" data-action="closeModals">✕</button>
-      </div>
-      <div class="setting-row" style="margin-bottom:10px;">
-        <span id="profStatsWins">Wins: 0</span>
-        <span id="profStatsBest">Best: --</span>
-      </div>
-      <div class="setting-row" style="margin-bottom:12px;">
-        <span id="profStatsCoins">🪙 150</span>
-        <span id="profStatsGems">💎 15</span>
-      </div>
-      <label style="display:block;font-size:12px;margin-bottom:4px;color:#fde68a;">Samurai Name</label>
-      <input id="profileInput" class="field-input" type="text" maxlength="18" style="margin-bottom:10px;" />
-      <label style="display:block;font-size:12px;margin-bottom:4px;color:#fde68a;">Clan</label>
-      <input id="clanInput" class="field-input" type="text" maxlength="18" style="margin-bottom:12px;" />
-      <button type="button" class="btn btn-gold" data-action="saveProfile">SAVE PROFILE</button>
-    </div>
-  </div>
-
-  <!-- Round / Match Summary Modal -->
-  <div id="summaryModal" class="modal-backdrop">
-    <div class="modal-card" id="summaryCard">
-      <div class="modal-header">
-        <span class="modal-title" id="summaryTitle">ROUND RESULT</span>
-        <button type="button" class="icon-btn" data-action="exitToMenu">✕</button>
-      </div>
-      <div id="summaryHeadline" style="font-size:20px;font-weight:900;color:#fffbeb;margin-bottom:6px;"></div>
-      <div id="summaryDetail" style="font-size:13px;color:rgba(254,243,199,0.88);margin-bottom:12px;"></div>
-      <div style="font-size:11px;font-weight:800;color:#fde68a;">REFLEX BAR</div>
-      <div class="stat-bar-bg"><div class="stat-bar-fill" id="summaryBar" style="width:0%;"></div></div>
-
-      <div id="extraLifeWrap" style="display:none;margin-top:14px;">
-        <button type="button" class="btn btn-ad-glow" data-action="watchAdExtraLife">▶ WATCH AD • EXTRA LIFE</button>
-      </div>
-
-      <div style="display:flex;gap:10px;margin-top:12px;">
-        <button type="button" class="btn btn-gold" id="summaryActionBtn" data-action="nextRoundOrRematch">NEXT ROUND</button>
-        <button type="button" class="btn btn-dark" data-action="exitToMenu">MENU</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Simulated Rewarded Ad Overlay (2s preview fallback) -->
-  <div id="adOverlay">
-    <div class="ad-box">
-      <div style="font-size:11px;font-weight:800;letter-spacing:0.16em;color:#f5c451;">SPONSORED PREVIEW</div>
-      <div style="font-size:19px;font-weight:900;color:#fffbeb;margin-top:6px;">EXTRA LIFE AD</div>
-      <div style="font-size:12px;color:rgba(254,243,199,0.78);margin-top:4px;" id="adStatusText">Watching ad... 2.0s</div>
-      <div class="ad-bar-bg"><div class="ad-bar-fill" id="adBarFill"></div></div>
-      <div style="font-size:11px;color:#34d399;font-weight:800;">Reward will replay this round</div>
-    </div>
-  </div>
-
-  <div id="toast"></div>
-
-  <!-- Top-level Crash Overlay -->
-  <div id="crashOverlay">
-    <div class="crash-box">
-      <div style="font-size:16px;font-weight:900;color:#f5c451;">BLADE RECOVERY (v27)</div>
-      <div class="crash-msg" id="crashText">Unknown error</div>
-      <button type="button" class="btn btn-gold" onclick="try{location.reload();}catch(e){}">RELOAD GAME</button>
+    <div class="ad-bar">
+      <span id="adLabel">AdMob TEST mode active</span>
+      <button id="rewardBtn" class="ghost" type="button" style="padding:5px 9px;font-size:11px;">Test Rewarded Ad</button>
     </div>
   </div>
 
   <script>
-    (function () {
-      "use strict";
+    const FIREBASE_DB_URL = "https://one-cut-samurai-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const TARGET_WINS = 3; // Best of 5
 
-      var tapCount = 0;
-      var errorCount = 0;
+    // Keep Google test IDs during testing; flip isTesting: false and swap IDs ONLY for release.
+    const ADMOB_CONFIG = {
+      isTesting: true,
+      appId: "ca-app-pub-3940256099942544~3347511713",
+      rewardedUnitId: "ca-app-pub-3940256099942544/5224354917"
+    };
 
-      /* AdMob test IDs (swap to production IDs only after verification) */
-      var ADMOB_REWARDED_TEST_ID = "ca-app-pub-3940256099942544/5224354917";
-      var admobInitialized = false;
+    const els = {
+      modeBadge: document.getElementById("modeBadge"),
+      roomModal: document.getElementById("roomModal"),
+      createRoomBtn: document.getElementById("createRoomBtn"),
+      joinRoomBtn: document.getElementById("joinRoomBtn"),
+      roomCodeInput: document.getElementById("roomCodeInput"),
+      soloAiBtn: document.getElementById("soloAiBtn"),
+      twoPlayerBtn: document.getElementById("twoPlayerBtn"),
+      arena: document.getElementById("arena"),
+      canvas: document.getElementById("stage"),
+      scoreText: document.getElementById("scoreText"),
+      roundText: document.getElementById("roundText"),
+      roomText: document.getElementById("roomText"),
+      cutBtn: document.getElementById("cutBtn"),
+      afterMatchRow: document.getElementById("afterMatchRow"),
+      rematchBtn: document.getElementById("rematchBtn"),
+      leaveBtn: document.getElementById("leaveBtn"),
+      status: document.getElementById("status"),
+      adLabel: document.getElementById("adLabel"),
+      rewardBtn: document.getElementById("rewardBtn")
+    };
+    const ctx = els.canvas.getContext("2d");
 
-      /* Crash & rejection guard */
-      function showCrash(msg, src, line) {
-        errorCount += 1;
-        try {
-          var o = document.getElementById("crashOverlay");
-          var t = document.getElementById("crashText");
-          if (t) {
-            t.textContent = String(msg || "Runtime error") +
-              (src ? "\nSource: " + src : "") +
-              (line ? ":" + line : "");
-          }
-          if (o) o.className = "open";
-        } catch (_e) {}
+    let state = {
+      mode: null,       // "online" | "ai" | "local"
+      role: null,       // "p1" | "p2"
+      code: "",
+      round: 1,
+      p1Score: 0,
+      p2Score: 0,
+      goAt: 0,
+      phase: "idle",    // "waiting" | "hold" | "go" | "resolved" | "done"
+      p1Cut: null,
+      p2Cut: null,
+      slashAnim: 0,
+      winnerText: "",
+      pollId: null,
+      localTimer: null,
+      aiTimer: null
+    };
+
+    let audioCtx = null;
+    function playTone(freq, duration = 0.12, type = "triangle") {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    function randomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+    }
+
+    async function fbRequest(code, method, body) {
+      const opts = { method };
+      if (body !== undefined) {
+        opts.headers = { "Content-Type": "application/json" };
+        opts.body = JSON.stringify(body);
       }
-      window.onerror = function (msg, src, line) {
-        showCrash(msg, src, line);
-        return false;
-      };
-      window.addEventListener("unhandledrejection", function (ev) {
-        var r = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Promise rejection";
-        showCrash(r, "promise", 0);
-      });
-
-      /* Constants (Best of 5) */
-      var WIN_TARGET = 3;
-      var MAX_ROUNDS = 5;
-      var LAMP_STEP_MS = 320;
-      var HOLD_MIN_MS = 420;
-      var HOLD_JITTER_MS = 400;
-      var CLASH_TOTAL_MS = 920;
-
-      var STORAGE_KEY = "one_cut_samurai_v27";
-      var LEGACY_KEYS = [
-        "one_cut_samurai_v26", "one_cut_samurai_v25", "one_cut_samurai_v24",
-        "one_cut_samurai_v23", "one_cut_samurai_v22", "one_cut_samurai_v21",
-        "one_cut_samurai_v20", "one_cut_samurai_v19", "one_cut_samurai_v18",
-        "one_cut_samurai_v17", "one_cut_samurai_v16", "one_cut_samurai_v15",
-        "one_cut_samurai_v14", "one_cut_samurai_v13", "one_cut_samurai_v12",
-        "one_cut_samurai_v11", "one_cut_samurai_v10", "one_cut_samurai_v9",
-        "one_cut_samurai_v6"
-      ];
-
-      var STORE_ITEMS = [
-        { id: "totem_ember", name: "Ember Totem", type: "totem", price: 100, currency: "coins", bonus: "+15 Coins/Win" },
-        { id: "totem_jade", name: "Jade Totem", type: "totem", price: 220, currency: "coins", bonus: "Calm Focus" },
-        { id: "blade_crimson", name: "Crimson Edge", type: "blade", price: 10, currency: "gems", bonus: "Vermilion Arc" },
-        { id: "blade_sun", name: "Sun Katana", type: "blade", price: 16, currency: "gems", bonus: "Golden Slash" },
-        { id: "armor_crimson", name: "Crimson Lacquer", type: "armor", price: 180, currency: "coins", bonus: "Crimson Trim" },
-        { id: "armor_steel", name: "Azure Steel", type: "armor", price: 14, currency: "gems", bonus: "Cyan Trim" }
-      ];
-
-      var ARENA_THEMES = {
-        crimson: {
-          name: "Crimson Sunset",
-          skyTop: "#420c1a", skyMid: "#8f1d2c", skyLow: "#240811",
-          sun: "#fbbf24", sunGlow: "rgba(251,191,36,0.34)",
-          mtnFar: "rgba(58,13,26,0.62)", mtnNear: "rgba(28,8,14,0.88)",
-          ground: "#14060a", ember: "rgba(251,191,36,0.85)", petal: "rgba(251,113,133,0.78)"
-        },
-        moonlight: {
-          name: "Moonlight Bamboo",
-          skyTop: "#061829", skyMid: "#0f4254", skyLow: "#071824",
-          sun: "#e0f2fe", sunGlow: "rgba(186,230,253,0.3)",
-          mtnFar: "rgba(8,36,52,0.66)", mtnNear: "rgba(4,18,28,0.9)",
-          ground: "#040c12", ember: "rgba(125,211,252,0.78)", petal: "rgba(224,242,254,0.7)"
-        },
-        eclipse: {
-          name: "Blood Eclipse",
-          skyTop: "#1a0408", skyMid: "#5b0b1d", skyLow: "#130407",
-          sun: "#f87171", sunGlow: "rgba(248,113,113,0.36)",
-          mtnFar: "rgba(42,8,14,0.68)", mtnNear: "rgba(18,4,7,0.92)",
-          ground: "#0c0305", ember: "rgba(248,113,113,0.85)", petal: "rgba(254,202,202,0.62)"
-        },
-        storm: {
-          name: "Storm Torii",
-          skyTop: "#121024", skyMid: "#312e81", skyLow: "#110f22",
-          sun: "#c4b5fd", sunGlow: "rgba(167,139,250,0.32)",
-          mtnFar: "rgba(30,27,75,0.65)", mtnNear: "rgba(12,10,28,0.92)",
-          ground: "#070612", ember: "rgba(196,181,253,0.82)", petal: "rgba(224,231,255,0.65)"
-        }
-      };
-
-      var LEGACY_ARENA_MAP = { blood: "eclipse", jade: "moonlight", dusk: "crimson" };
-
-      function defaultState() {
-        return {
-          name: "Ronin",
-          clan: "Kurogane",
-          coins: 150,
-          gems: 15,
-          wins: 0,
-          bestMs: null,
-          difficulty: "normal",
-          arena: "crimson",
-          sound: true,
-          volume: 80,
-          haptics: true,
-          flip2P: true,
-          owned: ["totem_ember"],
-          equipped: "totem_ember"
-        };
-      }
-
-      function loadState() {
-        var base = defaultState();
-        try {
-          var raw = null;
-          if (window.localStorage) {
-            raw = window.localStorage.getItem(STORAGE_KEY);
-            if (!raw) {
-              for (var i = 0; i < LEGACY_KEYS.length; i++) {
-                raw = window.localStorage.getItem(LEGACY_KEYS[i]);
-                if (raw) break;
-              }
-            }
-          }
-          if (raw) {
-            var p = JSON.parse(raw);
-            if (p && typeof p === "object") {
-              if (typeof p.name === "string" && p.name.trim()) base.name = p.name.trim().slice(0, 18);
-              if (typeof p.clan === "string" && p.clan.trim()) base.clan = p.clan.trim().slice(0, 18);
-              if (typeof p.coins === "number") base.coins = Math.max(0, Math.floor(p.coins));
-              if (typeof p.gems === "number") base.gems = Math.max(0, Math.floor(p.gems));
-              if (typeof p.wins === "number") base.wins = Math.max(0, Math.floor(p.wins));
-              if (typeof p.bestMs === "number") base.bestMs = p.bestMs;
-              if (p.difficulty === "normal" || p.difficulty === "medium" || p.difficulty === "hard") base.difficulty = p.difficulty;
-              if (LEGACY_ARENA_MAP[p.arena]) p.arena = LEGACY_ARENA_MAP[p.arena];
-              if (ARENA_THEMES[p.arena]) base.arena = p.arena;
-              if (typeof p.sound === "boolean") base.sound = p.sound;
-              if (typeof p.volume === "number") base.volume = Math.max(0, Math.min(100, Math.round(p.volume)));
-              if (typeof p.haptics === "boolean") base.haptics = p.haptics;
-              if (typeof p.flip2P === "boolean") base.flip2P = p.flip2P;
-              if (p.owned && p.owned.length) base.owned = p.owned.slice(0, 16);
-              if (typeof p.equipped === "string") base.equipped = p.equipped;
-            }
-          }
-        } catch (_e) {}
-        return base;
-      }
-
-      var state = loadState();
-      function saveState() {
-        try {
-          if (window.localStorage) window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch (_e) {}
-      }
-
-      /* Web Audio SFX + Haptics */
-      var audioCtx = null;
-      function playTone(freq, dur, type) {
-        if (!state.sound || state.volume <= 0) return;
-        try {
-          var Ctx = window.AudioContext || window.webkitAudioContext;
-          if (!Ctx) return;
-          if (!audioCtx) audioCtx = new Ctx();
-          if (audioCtx.state === "suspended") audioCtx.resume();
-          var osc = audioCtx.createOscillator();
-          var g = audioCtx.createGain();
-          var peak = Math.max(0.002, (state.volume / 100) * 0.11);
-          osc.type = type || "triangle";
-          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-          g.gain.setValueAtTime(peak, audioCtx.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-          osc.connect(g);
-          g.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + dur);
-        } catch (_e) {}
-      }
-      function buzz(ms) {
-        if (!state.haptics) return;
-        try {
-          if (navigator && navigator.vibrate) navigator.vibrate(ms);
-        } catch (_e) {}
-      }
-
-      /* Toast */
-      var toastTimer = null;
-      function showToast(msg) {
-        try {
-          var el = document.getElementById("toast");
-          if (!el) return;
-          el.textContent = msg;
-          el.className = "show";
-          if (toastTimer) clearTimeout(toastTimer);
-          toastTimer = setTimeout(function () { el.className = ""; }, 1700);
-        } catch (_e) {}
-      }
-
-      /* Room Lobby state */
-      var roomState = {
-        code: "",
-        ping: 32,
-        ws: null,
-        connected: false
-      };
-
-      function genRoomCode() {
-        var chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-        var out = "";
-        for (var i = 0; i < 4; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
-        return out;
-      }
-
-      function tryCopyText(txt) {
-        try {
-          var ta = document.createElement("textarea");
-          ta.value = txt;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          return true;
-        } catch (_e) {
-          return false;
-        }
-      }
-
-      function updateRoomUI(statusMsg) {
-        var stEl = document.getElementById("roomStatusText");
-        var pgEl = document.getElementById("roomPingText");
-        var cw = document.getElementById("createdRoomWrap");
-        var cd = document.getElementById("roomCodeDisplay");
-        if (stEl && statusMsg) stEl.textContent = statusMsg;
-        if (pgEl) pgEl.textContent = "Ping: " + roomState.ping + "ms";
-        if (cw) cw.style.display = roomState.code ? "block" : "none";
-        if (cd) cd.textContent = roomState.code || "----";
-      }
-
-      /* Match & Iaido Clash State */
-      var match = {
-        active: false,
-        mode: "solo",
-        difficulty: "normal",
-        round: 1,
-        score1: 0,
-        score2: 0,
-        results: [],
-        phase: "idle",
-        goAt: 0,
-        p1CutMs: null,
-        p2CutMs: null,
-        aiTimer: null,
-        timers: [],
-        lastSummary: null,
-        adBusy: false
-      };
-
-      var clash = {
-        active: false,
-        startMs: 0,
-        winner: "p1",
-        p1Flash: 0,
-        p2Flash: 0,
-        p1Offset: 0,
-        p2Offset: 0,
-        shake: 0,
-        sparks: []
-      };
-
-      function clearMatchTimers() {
-        for (var i = 0; i < match.timers.length; i++) clearTimeout(match.timers[i]);
-        match.timers = [];
-        if (match.aiTimer) {
-          clearTimeout(match.aiTimer);
-          match.aiTimer = null;
-        }
-      }
-
-      function setLamps(count, isGo) {
-        var ids = ["lamp1", "lamp2", "lamp3", "p2Lamp1", "p2Lamp2", "p2Lamp3"];
-        for (var i = 0; i < ids.length; i++) {
-          var el = document.getElementById(ids[i]);
-          if (!el) continue;
-          var idx = (i % 3) + 1;
-          el.className = isGo ? "lamp green" : (idx <= count ? "lamp red" : "lamp");
-        }
-        var txt = isGo ? "GO!" : (count > 0 ? "LAMP " + count : "WAIT");
-        var l1 = document.getElementById("gantryLabel");
-        var l2 = document.getElementById("p2GantryLabel");
-        if (l1) l1.textContent = txt;
-        if (l2) l2.textContent = txt;
-      }
-
-      function syncZones() {
-        var anyModal = !!document.querySelector(".modal-backdrop.open");
-        var adOpen = document.getElementById("adOverlay").className.indexOf("open") !== -1;
-        var menu = document.getElementById("menuScreen");
-        var hud = document.getElementById("hudBar");
-        var tap = document.getElementById("tapZone");
-        var p2 = document.getElementById("p2Zone");
-        var g = document.getElementById("gantry");
-        var g2 = document.getElementById("p2Gantry");
-        var b2 = document.getElementById("p2StatusBadge");
-
-        if (menu) menu.className = match.active ? "hidden" : "";
-        if (hud) hud.className = match.active ? "active" : "";
-
-        var canCut = match.active && !anyModal && !adOpen && (match.phase === "countdown" || match.phase === "go");
-        if (tap) tap.style.display = canCut ? "block" : "none";
-        if (p2) p2.style.display = (canCut && match.mode === "2p") ? "block" : "none";
-
-        var showG = match.active && !anyModal && !adOpen && (match.phase === "countdown" || match.phase === "go");
-        if (g) g.className = showG ? "active" : "";
-        if (g2) {
-          g2.className = (showG && match.mode === "2p") ? "active" : "";
-          g2.style.transform = "translate(-50%, -50%) rotate(" + (state.flip2P ? 180 : 0) + "deg)";
-        }
-        if (b2) {
-          b2.className = (match.active && !anyModal && !adOpen && match.mode === "2p") ? "active" : "";
-          b2.style.transform = "translate(-50%, -50%) rotate(" + (state.flip2P ? 180 : 0) + "deg)";
-        }
-      }
-
-      function updateHud() {
-        var scoreEl = document.getElementById("hudScoreText");
-        var opp = match.mode === "2p" ? "P2" : (match.mode === "room" ? ("RIVAL[" + (roomState.code || "RM") + "]") : "AI");
-        if (scoreEl) scoreEl.textContent = "R" + match.round + "/" + MAX_ROUNDS + " • YOU " + match.score1 + " - " + match.score2 + " " + opp;
-        var dotsWrap = document.getElementById("roundDots");
-        if (dotsWrap) {
-          var dots = dotsWrap.children;
-          for (var i = 0; i < dots.length; i++) {
-            var r = match.results[i];
-            dots[i].className = "rdot" + (r === "p1" ? " p1" : (r === "p2" ? " p2" : ""));
-          }
-        }
-      }
-
-      function refreshUI() {
-        var bg = document.getElementById("cssBackdrop");
-        if (bg) bg.setAttribute("data-arena", state.arena);
-
-        var coinEl = document.getElementById("coinVal");
-        var gemEl = document.getElementById("gemVal");
-        var nameEl = document.getElementById("profileNameVal");
-        var statsEl = document.getElementById("menuStats");
-        var soundBtn = document.getElementById("soundToggleBtn");
-        var hapBtn = document.getElementById("hapticsToggleBtn");
-        var flipBtn = document.getElementById("flipToggleBtn");
-        var volS = document.getElementById("volumeSlider");
-        var volL = document.getElementById("volLabel");
-        var diagEl = document.getElementById("diagLine");
-        var pInp = document.getElementById("profileInput");
-        var cInp = document.getElementById("clanInput");
-        var pw = document.getElementById("profStatsWins");
-        var pb = document.getElementById("profStatsBest");
-        var pc = document.getElementById("profStatsCoins");
-        var pg = document.getElementById("profStatsGems");
-
-        if (coinEl) coinEl.textContent = String(state.coins);
-        if (gemEl) gemEl.textContent = String(state.gems);
-        if (nameEl) nameEl.textContent = state.name;
-        if (pInp && document.activeElement !== pInp) pInp.value = state.name;
-        if (cInp && document.activeElement !== cInp) cInp.value = state.clan;
-        if (soundBtn) soundBtn.textContent = state.sound ? "ON" : "OFF";
-        if (hapBtn) hapBtn.textContent = state.haptics ? "ON" : "OFF";
-        if (flipBtn) flipBtn.textContent = state.flip2P ? "ON" : "OFF";
-        if (volS) volS.value = String(state.volume);
-        if (volL) volL.textContent = state.volume + "%";
-
-        var arenaInfo = ARENA_THEMES[state.arena] || ARENA_THEMES.crimson;
-        var bestTxt = state.bestMs ? (state.bestMs + "ms") : "--";
-        if (statsEl) {
-          statsEl.textContent = "Wins: " + state.wins + " • Best: " + bestTxt + " • " +
-            state.difficulty.toUpperCase() + " • " + arenaInfo.name + " • Clan: " + state.clan;
-        }
-        if (pw) pw.textContent = "Wins: " + state.wins;
-        if (pb) pb.textContent = "Best: " + bestTxt;
-        if (pc) pc.textContent = "🪙 " + state.coins;
-        if (pg) pg.textContent = "💎 " + state.gems;
-        if (diagEl) diagEl.textContent = "Taps: " + tapCount + " • Errors: " + errorCount;
-
-        var arenaKeys = ["crimson", "moonlight", "eclipse", "storm"];
-        for (var i = 0; i < arenaKeys.length; i++) {
-          var ak = arenaKeys[i];
-          var ab = document.getElementById("arenaBtn-" + ak);
-          if (ab) ab.className = "btn btn-dark" + (state.arena === ak ? " selected-arena" : "");
-        }
-
-        renderStore();
-      }
-
-      function itemSvg(type) {
-        if (type === "blade") {
-          return '<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#210912" stroke="#f5c451" stroke-width="2"/><path d="M12 36 L34 10 L38 14 L16 38 Z" fill="#fef3c7"/><path d="M11 33 L19 39" stroke="#e11d48" stroke-width="3"/></svg>';
-        }
-        if (type === "armor") {
-          return '<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#210912" stroke="#f5c451" stroke-width="2"/><path d="M14 18 L34 18 L38 35 L10 35 Z" fill="#180f14" stroke="#38bdf8" stroke-width="2"/><path d="M18 14 Q24 6 30 14" stroke="#fde047" stroke-width="2.5" fill="none"/></svg>';
-        }
-        return '<svg width="48" height="48" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#210912" stroke="#f5c451" stroke-width="2"/><path d="M14 28 L24 12 L34 28 L24 36 Z" fill="#e11d48"/><circle cx="24" cy="24" r="5" fill="#fde68a"/></svg>';
-      }
-
-      function renderStore() {
-        var grid = document.getElementById("storeGrid");
-        if (!grid) return;
-        var html = "";
-        for (var i = 0; i < STORE_ITEMS.length; i++) {
-          var item = STORE_ITEMS[i];
-          var owned = state.owned.indexOf(item.id) !== -1;
-          var eq = state.equipped === item.id;
-          var label = eq ? "EQUIPPED" : (owned ? "EQUIP" : (item.price + (item.currency === "gems" ? " 💎" : " 🪙")));
-          html += '<div class="store-item' + (eq ? " equipped" : "") + '">' +
-            itemSvg(item.type) +
-            '<div style="font-size:12px;font-weight:800;color:#fffbeb;">' + item.name + '</div>' +
-            '<div style="font-size:10px;color:rgba(254,243,199,0.74);">' + item.bonus + '</div>' +
-            '<button type="button" class="btn ' + (eq ? "btn-dark" : "btn-gold") + '" style="padding:7px 8px;font-size:11px;" data-action="buyOrEquip" data-item="' + item.id + '">' + label + '</button>' +
-          '</div>';
-        }
-        grid.innerHTML = html;
-      }
-
-      function switchSettingsTab(tab) {
-        var tabs = ["audio", "arena", "controls", "account"];
-        for (var i = 0; i < tabs.length; i++) {
-          var k = tabs[i];
-          var b = document.getElementById("tabBtn-" + k);
-          var p = document.getElementById("panel-" + k);
-          if (b) b.className = "btn btn-dark" + (k === tab ? " active-tab" : "");
-          if (p) p.className = "settings-panel" + (k === tab ? " active" : "");
-        }
-      }
-
-      function openModal(id) {
-        closeAllModals();
-        var el = document.getElementById(id);
-        if (el) el.className = "modal-backdrop open";
-        syncZones();
-      }
-      function closeAllModals() {
-        var m = document.querySelectorAll(".modal-backdrop");
-        for (var i = 0; i < m.length; i++) m[i].className = "modal-backdrop";
-        syncZones();
-      }
-
-      /* Simulated 2-second Rewarded Ad Fallback (used only in non-AdMob web preview) */
-      function runSimulatedRewardedAd(onReward) {
-        if (match.adBusy) return;
-        match.adBusy = true;
-        var overlay = document.getElementById("adOverlay");
-        var fill = document.getElementById("adBarFill");
-        var txt = document.getElementById("adStatusText");
-        if (overlay) overlay.className = "open";
-        if (fill) fill.style.width = "0%";
-        syncZones();
-
-        var start = performance.now();
-        var total = 2000;
-        function step() {
-          var elapsed = performance.now() - start;
-          var pct = Math.min(100, (elapsed / total) * 100);
-          var rem = Math.max(0, (total - elapsed) / 1000).toFixed(1);
-          if (fill) fill.style.width = pct + "%";
-          if (txt) txt.textContent = pct >= 100 ? "Reward Ready!" : ("Watching ad... " + rem + "s");
-          if (elapsed < total) {
-            setTimeout(step, 50);
-          } else {
-            setTimeout(function () {
-              if (overlay) overlay.className = "";
-              match.adBusy = false;
-              if (typeof onReward === "function") onReward();
-            }, 260);
-          }
-        }
-        step();
-      }
-
-      /* Native WebView bridge + Capacitor AdMob rewarded ad loader */
-      function getAdMobPlugin() {
-        var cap = window.Capacitor;
-        if (!cap) return null;
-        if (cap.Plugins && cap.Plugins.AdMob) return cap.Plugins.AdMob;
-        if (typeof cap.isNativePlatform === "function" && cap.isNativePlatform() && cap.registerPlugin) {
-          try {
-            return cap.registerPlugin("AdMob");
-          } catch (_e) {}
-        }
-        return null;
-      }
-
-      async function showAdMobRewardedAd(onReward) {
-        var AdMob = getAdMobPlugin();
-        if (!AdMob || typeof AdMob.prepareRewardVideoAd !== "function" || typeof AdMob.showRewardVideoAd !== "function") {
-          runSimulatedRewardedAd(onReward);
-          return;
-        }
-        if (match.adBusy) return;
-        match.adBusy = true;
-        showToast("Loading test ad...");
-
-        var earned = false;
-        var settled = false;
-        var rewardSub = null;
-        var dismissSub = null;
-        var failSub = null;
-
-        async function cleanup() {
-          var subs = [rewardSub, dismissSub, failSub];
-          for (var i = 0; i < subs.length; i++) {
-            if (subs[i] && typeof subs[i].remove === "function") {
-              try { await subs[i].remove(); } catch (_e) {}
-            }
-          }
-        }
-
-        function finish(grant) {
-          if (settled) return;
-          settled = true;
-          match.adBusy = false;
-          cleanup();
-          if (grant && typeof onReward === "function") {
-            onReward();
-          } else if (!grant) {
-            showToast("Ad closed before reward");
-          }
-        }
-
-        try {
-          if (!admobInitialized && typeof AdMob.initialize === "function") {
-            await AdMob.initialize({ initializeForTesting: true });
-            admobInitialized = true;
-          }
-
-          if (typeof AdMob.addListener === "function") {
-            rewardSub = await AdMob.addListener("onRewardedVideoAdReward", function () {
-              earned = true;
-            });
-            dismissSub = await AdMob.addListener("onRewardedVideoAdDismissed", function () {
-              finish(earned);
-            });
-            failSub = await AdMob.addListener("onRewardedVideoAdFailedToLoad", function () {
-              finish(false);
-            });
-          }
-
-          await AdMob.prepareRewardVideoAd({
-            adId: ADMOB_REWARDED_TEST_ID,
-            isTesting: true
-          });
-          await AdMob.showRewardVideoAd();
-
-          setTimeout(function () {
-            if (!settled) finish(earned);
-          }, 120000);
-        } catch (_err) {
-          settled = true;
-          match.adBusy = false;
-          await cleanup();
-          showToast("Ad unavailable — playing preview");
-          runSimulatedRewardedAd(onReward);
-        }
-      }
-
-      if (!window.OneCutBridge) {
-        window.OneCutBridge = {
-          version: "v27",
-          wsUrl: "",
-          isNativeAdAvailable: false,
-          notify: function () {},
-          showRewardedAd: function (_placement, onReward) {
-            showAdMobRewardedAd(onReward);
-          }
-        };
-      } else if (typeof window.OneCutBridge.showRewardedAd !== "function") {
-        window.OneCutBridge.showRewardedAd = function (_placement, onReward) {
-          showAdMobRewardedAd(onReward);
-        };
-      }
-
-      function grantExtraLife() {
-        if (!match.active || match.mode !== "solo") return;
-        if (match.score2 > 0) match.score2 -= 1;
-        if (match.results.length > 0 && match.results[match.results.length - 1] === "p2") {
-          match.results.pop();
-        }
-        updateHud();
-        closeAllModals();
-
-        var fl = document.getElementById("lifeFlash");
-        if (fl) {
-          fl.className = "";
-          void fl.offsetWidth;
-          fl.className = "show";
-          setTimeout(function () { fl.className = ""; }, 1180);
-        }
-        buzz(45);
-        playTone(660, 0.14, "triangle");
-        setTimeout(function () { playTone(880, 0.18, "triangle"); }, 110);
-        setTimeout(function () {
-          if (match.active) startRound();
-        }, 720);
-      }
-
-      function startMatch(mode, diff) {
-        clearMatchTimers();
-        match.active = true;
-        match.mode = mode;
-        match.difficulty = diff || state.difficulty || "normal";
-        match.round = 1;
-        match.score1 = 0;
-        match.score2 = 0;
-        match.results = [];
-        closeAllModals();
-        startRound();
-      }
-
-      function startRound() {
-        clearMatchTimers();
-        match.phase = "countdown";
-        match.goAt = 0;
-        match.p1CutMs = null;
-        match.p2CutMs = null;
-        clash.active = false;
-        clash.p1Flash = 0;
-        clash.p2Flash = 0;
-        clash.p1Offset = 0;
-        clash.p2Offset = 0;
-        clash.shake = 0;
-        setLamps(0, false);
-        updateHud();
-        syncZones();
-
-        match.timers.push(setTimeout(function () {
-          if (!match.active || match.phase !== "countdown") return;
-          setLamps(1, false);
-          playTone(430, 0.08, "sine");
-        }, LAMP_STEP_MS));
-
-        match.timers.push(setTimeout(function () {
-          if (!match.active || match.phase !== "countdown") return;
-          setLamps(2, false);
-          playTone(490, 0.08, "sine");
-        }, LAMP_STEP_MS * 2));
-
-        match.timers.push(setTimeout(function () {
-          if (!match.active || match.phase !== "countdown") return;
-          setLamps(3, false);
-          playTone(560, 0.09, "sine");
-        }, LAMP_STEP_MS * 3));
-
-        var holdMs = HOLD_MIN_MS + Math.floor(Math.random() * HOLD_JITTER_MS);
-        var goDelay = LAMP_STEP_MS * 3 + holdMs;
-
-        match.timers.push(setTimeout(function () {
-          if (!match.active || match.phase !== "countdown") return;
-          match.phase = "go";
-          match.goAt = performance.now();
-          setLamps(3, true);
-          playTone(900, 0.14, "sawtooth");
-          buzz(25);
-          syncZones();
-
-          if (match.mode === "solo" || match.mode === "room") {
-            var base = match.difficulty === "hard" ? 210 : (match.difficulty === "medium" ? 315 : 430);
-            var aiDelay = base + Math.floor(Math.random() * 120);
-            match.aiTimer = setTimeout(function () {
-              if (match.active && match.phase === "go" && match.p2CutMs === null) {
-                match.p2CutMs = aiDelay;
-                var label = match.mode === "room" ? "Rival" : "AI";
-                resolveRound("p2", label + " struck first in " + aiDelay + "ms", aiDelay);
-              }
-            }, aiDelay);
-          }
-        }, goDelay));
-      }
-
-      function registerCut(player) {
-        if (!match.active) return;
-        if (match.phase === "countdown") {
-          var w = player === "p1" ? "p2" : "p1";
-          resolveRound(w, (player === "p1" ? "P1" : "P2") + " false start!", null);
-          return;
-        }
-        if (match.phase !== "go") return;
-
-        var rt = Math.max(40, Math.round(performance.now() - match.goAt));
-        if (player === "p1" && match.p1CutMs === null) {
-          match.p1CutMs = rt;
-          if (match.mode === "solo" || match.mode === "room") {
-            if (state.bestMs === null || rt < state.bestMs) state.bestMs = rt;
-            resolveRound("p1", "Clean cut in " + rt + "ms!", rt);
-          } else {
-            resolveRound("p1", "P1 cut first in " + rt + "ms!", rt);
-          }
-        } else if (player === "p2" && match.mode === "2p" && match.p2CutMs === null) {
-          match.p2CutMs = rt;
-          resolveRound("p2", "P2 cut first in " + rt + "ms!", rt);
-        }
-      }
-
-      function resolveRound(winner, detail, rtMs) {
-        clearMatchTimers();
-        match.phase = "clash";
-        syncZones();
-
-        if (winner === "p1") match.score1 += 1;
-        else match.score2 += 1;
-        match.results.push(winner);
-        updateHud();
-
-        clash.active = true;
-        clash.startMs = performance.now();
-        clash.winner = winner;
-        clash.p1Flash = winner === "p2" ? 1 : 0.25;
-        clash.p2Flash = winner === "p1" ? 1 : 0.25;
-        clash.p1Offset = winner === "p1" ? 46 : -34;
-        clash.p2Offset = winner === "p2" ? -46 : 34;
-        clash.shake = 13;
-        clash.sparks = [];
-        for (var i = 0; i < 30; i++) {
-          var ang = (Math.PI * 2 * i) / 30 + (Math.random() - 0.5) * 0.35;
-          var spd = 160 + Math.random() * 300;
-          clash.sparks.push({ x: 0, y: 0, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1 });
-        }
-        playTone(165, 0.3, "sawtooth");
-        buzz(60);
-
-        var matchOver = match.score1 >= WIN_TARGET || match.score2 >= WIN_TARGET || match.round >= MAX_ROUNDS;
-        var rewardCoins = 0;
-        if (matchOver && match.score1 > match.score2) {
-          state.wins += 1;
-          rewardCoins = state.equipped === "totem_ember" ? 65 : 50;
-          state.coins += rewardCoins;
-          state.gems += 2;
-        } else if (winner === "p1") {
-          state.coins += 15;
-        }
-        saveState();
-        refreshUI();
-
-        match.lastSummary = {
-          winner: winner,
-          detail: detail,
-          rtMs: rtMs,
-          matchOver: matchOver,
-          rewardCoins: rewardCoins
-        };
-
-        setTimeout(function () {
-          if (!match.active) return;
-          match.phase = "summary";
-          syncZones();
-          openSummaryModal();
-        }, CLASH_TOTAL_MS);
-      }
-
-      function openSummaryModal() {
-        var s = match.lastSummary;
-        if (!s) return;
-        var card = document.getElementById("summaryCard");
-        var tEl = document.getElementById("summaryTitle");
-        var hEl = document.getElementById("summaryHeadline");
-        var dEl = document.getElementById("summaryDetail");
-        var bEl = document.getElementById("summaryBar");
-        var aBtn = document.getElementById("summaryActionBtn");
-        var adWrap = document.getElementById("extraLifeWrap");
-
-        var p1Won = s.winner === "p1";
-        if (card) card.className = "modal-card " + (p1Won ? "win-glow" : "loss-glow");
-        if (tEl) tEl.textContent = s.matchOver ? "MATCH RESULT" : ("ROUND " + match.round + " RESULT");
-        if (hEl) {
-          if (s.matchOver) {
-            hEl.textContent = match.score1 > match.score2 ? "VICTORY — DOJO CONQUERED" : "DEFEAT — BLADE SHATTERED";
-          } else {
-            hEl.textContent = p1Won ? "PLAYER 1 TAKES ROUND" : (match.mode === "2p" ? "PLAYER 2 TAKES ROUND" : (match.mode === "room" ? "RIVAL TAKES ROUND" : "AI TAKES ROUND"));
-          }
-        }
-        if (dEl) dEl.textContent = s.detail + (s.rewardCoins ? (" • +" + s.rewardCoins + " Coins") : "");
-        if (bEl) {
-          var pct = s.rtMs ? Math.max(12, Math.min(100, Math.round((700 - s.rtMs) / 5.5))) : 20;
-          bEl.style.width = "0%";
-          setTimeout(function () { bEl.style.width = pct + "%"; }, 50);
-        }
-        if (aBtn) aBtn.textContent = s.matchOver ? "REMATCH" : "NEXT ROUND";
-
-        if (adWrap) {
-          adWrap.style.display = (match.mode === "solo" && s.winner === "p2") ? "block" : "none";
-        }
-        openModal("summaryModal");
-      }
-
-      function exitToMenu() {
-        clearMatchTimers();
-        match.active = false;
-        match.phase = "idle";
-        clash.active = false;
-        closeAllModals();
-        syncZones();
-      }
-
-      /* Deduplicated delegated button handler */
-      var lastAct = 0;
-      function dispatchAction(btn) {
-        if (!btn) return;
-        var now = Date.now();
-        if (now - lastAct < 140) return;
-        lastAct = now;
-        tapCount += 1;
-        var act = btn.getAttribute("data-action");
-        if (!act) return;
-
-        if (act === "openDifficulty") openModal("difficultyModal");
-        else if (act === "startSolo") {
-          var diff = btn.getAttribute("data-diff") || state.difficulty || "normal";
-          state.difficulty = diff;
-          saveState();
-          refreshUI();
-          startMatch("solo", diff);
-        } else if (act === "start2P") startMatch("2p", state.difficulty);
-        else if (act === "openRoom") {
-          updateRoomUI(roomState.code ? ("Room " + roomState.code + " ready") : "Ready (Local Sim)");
-          openModal("roomModal");
-        } else if (act === "createRoom") {
-          roomState.code = genRoomCode();
-          roomState.ping = 22 + Math.floor(Math.random() * 28);
-          updateRoomUI("Room Created • Waiting / Sim Ready");
-          showToast("Room " + roomState.code + " created");
-        } else if (act === "copyRoomCode") {
-          if (roomState.code && tryCopyText(roomState.code)) showToast("Copied " + roomState.code);
-        } else if (act === "joinRoom") {
-          var inp = document.getElementById("joinRoomInput");
-          var code = inp ? inp.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "") : "";
-          if (code.length < 4) { showToast("Enter 4-char code"); return; }
-          roomState.code = code;
-          roomState.ping = 28 + Math.floor(Math.random() * 34);
-          updateRoomUI("Joined " + code + " • Ready");
-          showToast("Joined room " + code);
-        } else if (act === "startRoomDuel") {
-          startMatch("room", state.difficulty || "medium");
-        } else if (act === "openStore") openModal("storeModal");
-        else if (act === "openSettings") { refreshUI(); openModal("settingsModal"); }
-        else if (act === "setSettingsTab") {
-          switchSettingsTab(btn.getAttribute("data-tab") || "audio");
-        } else if (act === "openProfile") { refreshUI(); openModal("profileModal"); }
-        else if (act === "closeModals") closeAllModals();
-        else if (act === "setArena") {
-          var a = btn.getAttribute("data-arena");
-          if (ARENA_THEMES[a]) {
-            state.arena = a;
-            saveState();
-            refreshUI();
-            showToast("Arena: " + ARENA_THEMES[a].name);
-          }
-        } else if (act === "toggleSound") {
-          state.sound = !state.sound;
-          saveState();
-          refreshUI();
-        } else if (act === "toggleHaptics") {
-          state.haptics = !state.haptics;
-          saveState();
-          refreshUI();
-          if (state.haptics) buzz(25);
-        } else if (act === "toggleFlip2P") {
-          state.flip2P = !state.flip2P;
-          saveState();
-          refreshUI();
-          syncZones();
-        } else if (act === "promptResetSave") {
-          var w = document.getElementById("resetConfirmWrap");
-          if (w) w.style.display = "flex";
-        } else if (act === "cancelResetSave") {
-          var w2 = document.getElementById("resetConfirmWrap");
-          if (w2) w2.style.display = "none";
-        } else if (act === "confirmResetSave") {
-          state = defaultState();
-          saveState();
-          var w3 = document.getElementById("resetConfirmWrap");
-          if (w3) w3.style.display = "none";
-          refreshUI();
-          showToast("Progress reset");
-        } else if (act === "saveProfile") {
-          var pInp = document.getElementById("profileInput");
-          var cInp = document.getElementById("clanInput");
-          state.name = (pInp && pInp.value.trim()) ? pInp.value.trim().slice(0, 18) : "Ronin";
-          state.clan = (cInp && cInp.value.trim()) ? cInp.value.trim().slice(0, 18) : "Kurogane";
-          saveState();
-          refreshUI();
-          closeAllModals();
-          showToast("Profile saved");
-        } else if (act === "buyOrEquip") {
-          var id = btn.getAttribute("data-item");
-          var found = null;
-          for (var i = 0; i < STORE_ITEMS.length; i++) {
-            if (STORE_ITEMS[i].id === id) { found = STORE_ITEMS[i]; break; }
-          }
-          if (!found) return;
-          if (state.owned.indexOf(found.id) !== -1) {
-            state.equipped = found.id;
-            saveState();
-            refreshUI();
-            showToast("Equipped " + found.name);
-          } else {
-            if (found.currency === "gems") {
-              if (state.gems < found.price) { showToast("Not enough gems"); return; }
-              state.gems -= found.price;
-            } else {
-              if (state.coins < found.price) { showToast("Not enough coins"); return; }
-              state.coins -= found.price;
-            }
-            state.owned.push(found.id);
-            state.equipped = found.id;
-            saveState();
-            refreshUI();
-            showToast("Unlocked " + found.name);
-          }
-        } else if (act === "watchAdExtraLife") {
-          if (window.OneCutBridge && typeof window.OneCutBridge.showRewardedAd === "function") {
-            window.OneCutBridge.showRewardedAd("extra_life", function () {
-              grantExtraLife();
-            });
-          } else {
-            showAdMobRewardedAd(grantExtraLife);
-          }
-        } else if (act === "nextRoundOrRematch") {
-          var s = match.lastSummary;
-          if (!s || s.matchOver) startMatch(match.mode, match.difficulty);
-          else {
-            match.round += 1;
-            closeAllModals();
-            startRound();
-          }
-        } else if (act === "exitToMenu") exitToMenu();
-      }
-
-      document.addEventListener("click", function (ev) {
-        var el = ev.target;
-        while (el && el !== document) {
-          if (el.getAttribute && el.getAttribute("data-action")) {
-            dispatchAction(el);
-            return;
-          }
-          el = el.parentNode;
-        }
-      }, false);
-
-      var volSlider = document.getElementById("volumeSlider");
-      if (volSlider) {
-        volSlider.addEventListener("input", function () {
-          state.volume = Math.max(0, Math.min(100, parseInt(volSlider.value, 10) || 0));
-          var vl = document.getElementById("volLabel");
-          if (vl) vl.textContent = state.volume + "%";
-          saveState();
-        });
-      }
-
-      /* Swipe & Tap listeners for P1 and P2 zones */
-      function bindCutZone(el, player) {
-        if (!el) return;
-        var sy = 0;
-        var done = false;
-        el.addEventListener("pointerdown", function (ev) {
-          sy = ev.clientY || 0;
-          done = false;
-        }, { passive: true });
-        el.addEventListener("pointermove", function (ev) {
-          if (done) return;
-          if (Math.abs((ev.clientY || 0) - sy) > 20) {
-            done = true;
-            registerCut(player);
-          }
-        }, { passive: true });
-        el.addEventListener("click", function () {
-          if (!done) {
-            done = true;
-            registerCut(player);
-          }
-        });
-      }
-      bindCutZone(document.getElementById("tapZone"), "p1");
-      bindCutZone(document.getElementById("p2Zone"), "p2");
-
-      /* Canvas Parallax Arena + Particles + Detailed Sprite-Sheet-Style Samurai */
-      var canvas = document.getElementById("arena");
-      var ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
-      var viewW = 390;
-      var viewH = 844;
-      var lastTime = performance.now();
-
-      var embers = [];
-      var petals = [];
-      for (var ei = 0; ei < 26; ei++) {
-        embers.push({ x: Math.random(), y: Math.random(), s: 1.5 + Math.random() * 2.5, sp: 0.04 + Math.random() * 0.06, drift: Math.random() * 6.28 });
-      }
-      for (var pi = 0; pi < 16; pi++) {
-        petals.push({ x: Math.random(), y: Math.random(), r: 3 + Math.random() * 3, sx: 0.03 + Math.random() * 0.04, sy: 0.03 + Math.random() * 0.05, ph: Math.random() * 6.28 });
-      }
-
-      function resizeCanvas() {
-        if (!canvas || !ctx) return;
-        try {
-          var dpr = Math.min(2, window.devicePixelRatio || 1);
-          viewW = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 390);
-          viewH = Math.max(480, window.innerHeight || document.documentElement.clientHeight || 844);
-          canvas.width = Math.round(viewW * dpr);
-          canvas.height = Math.round(viewH * dpr);
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        } catch (_e) {}
-      }
-      window.addEventListener("resize", resizeCanvas);
-
-      function drawToriiGate(cx, baseY, scale) {
-        ctx.save();
-        ctx.translate(cx, baseY);
-        ctx.scale(scale, scale);
-        ctx.fillStyle = "rgba(18, 6, 10, 0.72)";
-        ctx.fillRect(-52, -92, 11, 92);
-        ctx.fillRect(41, -92, 11, 92);
-        ctx.fillRect(-66, -72, 132, 8);
-        ctx.beginPath();
-        ctx.moveTo(-80, -96);
-        ctx.quadraticCurveTo(0, -108, 80, -96);
-        ctx.lineTo(72, -84);
-        ctx.quadraticCurveTo(0, -92, -72, -84);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawBamboo(t) {
-        ctx.save();
-        ctx.strokeStyle = "rgba(12, 6, 8, 0.55)";
+      const res = await fetch(`${FIREBASE_DB_URL}/rooms/${code}.json`, opts);
+      if (!res.ok) return null;
+      return method === "GET" ? res.json() : true;
+    }
+
+    function setStatus(msg) { els.status.textContent = msg; }
+
+    function updateHud() {
+      els.scoreText.textContent = `P1: ${state.p1Score} — P2: ${state.p2Score}`;
+      els.roundText.textContent = `Round ${Math.min(state.round, 5)} / 5`;
+      els.roomText.textContent = state.mode === "online" ? `Room ${state.code}` : state.mode.toUpperCase();
+      els.modeBadge.textContent = state.mode ? `${state.mode.toUpperCase()}${state.role ? " · " + state.role.toUpperCase() : ""}` : "LOBBY";
+    }
+
+    function drawArena() {
+      const w = els.canvas.width, h = els.canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      // Sky & sun
+      ctx.fillStyle = state.phase === "go" ? "#102820" : "#11131a";
+      ctx.fillRect(0, 0, w, h);
+      ctx.beginPath();
+      ctx.arc(w / 2, 76, 42, 0, Math.PI * 2);
+      ctx.fillStyle = state.phase === "go" ? "#34d399" : state.phase === "hold" ? "#e11d48" : "#374151";
+      ctx.fill();
+
+      // Ground
+      ctx.fillStyle = "#1f2430";
+      ctx.fillRect(0, h - 54, w, 54);
+
+      // Fighters
+      ctx.fillStyle = "#f3f4f6";
+      ctx.fillRect(72, h - 98, 22, 44);
+      ctx.fillRect(w - 94, h - 98, 22, 44);
+
+      // Slash flash
+      if (state.slashAnim > 0) {
+        ctx.strokeStyle = `rgba(255,255,255,${state.slashAnim})`;
         ctx.lineWidth = 5;
-        var stalks = [0.06, 0.11, 0.89, 0.94];
-        for (var i = 0; i < stalks.length; i++) {
-          var bx = viewW * stalks[i];
-          var sway = Math.sin(t * 1.1 + i * 1.7) * 14;
-          ctx.beginPath();
-          ctx.moveTo(bx, viewH);
-          ctx.quadraticCurveTo(bx + sway * 0.5, viewH * 0.55, bx + sway, viewH * 0.12);
-          ctx.stroke();
-        }
-        ctx.restore();
+        ctx.beginPath();
+        ctx.moveTo(50, h - 115);
+        ctx.lineTo(w - 50, h - 52);
+        ctx.stroke();
+        state.slashAnim = Math.max(0, state.slashAnim - 0.08);
       }
 
-      function drawArmoredSamurai(x, y, scale, flipX, rotateDeg, pose, accentColor, bladeColor, flash, offX, breath) {
-        if (!ctx) return;
-        ctx.save();
-        ctx.translate(x + (offX || 0), y + (pose === "draw" ? 5 : breath));
-        if (rotateDeg) ctx.rotate((rotateDeg * Math.PI) / 180);
-        if (flipX) ctx.scale(-1, 1);
-        ctx.scale(scale, scale);
+      // Prompt text
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff";
+      ctx.font = "700 26px system-ui, sans-serif";
+      const label =
+        state.phase === "waiting" ? "WAIT FOR OPPONENT" :
+        state.phase === "hold" ? "HOLD..." :
+        state.phase === "go" ? "CUT NOW!" :
+        state.winnerText || "READY";
+      ctx.fillText(label, w / 2, 146);
+    }
 
-        if (pose === "draw") ctx.rotate(0.11);
-        else if (pose === "slash") ctx.rotate(0.24);
-        else if (pose === "recoil") ctx.rotate(-0.28);
+    function renderLoop() {
+      drawArena();
+      requestAnimationFrame(renderLoop);
+    }
+    requestAnimationFrame(renderLoop);
 
-        var armorDark = flash > 0.5 ? "#fff7ed" : "#151216";
-        var armorMid = flash > 0.5 ? "#fde68a" : "#251f26";
-        var lace = accentColor;
+    function clearTimers() {
+      clearInterval(state.pollId);
+      clearTimeout(state.localTimer);
+      clearTimeout(state.aiTimer);
+      state.pollId = null;
+      state.localTimer = null;
+      state.aiTimer = null;
+    }
 
-        ctx.fillStyle = "rgba(0,0,0,0.52)";
-        ctx.beginPath();
-        ctx.ellipse(0, 62, 46, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
+    function enterArena() {
+      els.roomModal.style.display = "none";
+      els.arena.style.display = "block";
+      els.cutBtn.style.display = "block";
+      els.afterMatchRow.style.display = "none";
+      updateHud();
+    }
 
-        ctx.fillStyle = "rgba(20, 14, 18, 0.72)";
-        ctx.beginPath();
-        ctx.moveTo(-20, -24);
-        ctx.lineTo(-42, 38);
-        ctx.lineTo(-10, 42);
-        ctx.closePath();
-        ctx.fill();
+    function backToLobby() {
+      clearTimers();
+      state.mode = null;
+      state.role = null;
+      state.code = "";
+      els.arena.style.display = "none";
+      els.cutBtn.style.display = "none";
+      els.afterMatchRow.style.display = "none";
+      els.roomModal.style.display = "block";
+      els.modeBadge.textContent = "LOBBY";
+      setStatus("Back in lobby.");
+    }
 
-        var stanceSpread = pose === "draw" ? 26 : (pose === "slash" ? 32 : 20);
-        ctx.fillStyle = armorDark;
-        ctx.strokeStyle = lace;
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(-8, 12);
-        ctx.lineTo(-stanceSpread - 8, 56);
-        ctx.lineTo(-stanceSpread + 8, 56);
-        ctx.lineTo(2, 16);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+    function finishRound(p1Cut, p2Cut, goAt) {
+      if (state.phase === "resolved" || state.phase === "done") return;
+      state.phase = "resolved";
+      state.slashAnim = 1;
+      playTone(680, 0.14, "sawtooth");
 
-        ctx.beginPath();
-        ctx.moveTo(8, 12);
-        ctx.lineTo(stanceSpread - 6, 56);
-        ctx.lineTo(stanceSpread + 10, 56);
-        ctx.lineTo(14, 16);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+      const p1Early = p1Cut !== null && p1Cut < goAt;
+      const p2Early = p2Cut !== null && p2Cut < goAt;
+      let winner = null;
+      let reason = "";
 
-        for (var k = 0; k < 3; k++) {
-          var ty = 6 + k * 8;
-          ctx.fillStyle = k % 2 === 0 ? armorDark : armorMid;
-          ctx.strokeStyle = lace;
-          ctx.beginPath();
-          ctx.moveTo(-22 - k * 2, ty);
-          ctx.lineTo(22 + k * 2, ty);
-          ctx.lineTo(26 + k * 3, ty + 9);
-          ctx.lineTo(-26 - k * 3, ty + 9);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = armorMid;
-        ctx.strokeStyle = lace;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(-20, -28);
-        ctx.lineTo(20, -28);
-        ctx.lineTo(18, 8);
-        ctx.lineTo(-18, 8);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        for (var r = 0; r < 4; r++) {
-          ctx.beginPath();
-          ctx.moveTo(-18, -20 + r * 7);
-          ctx.lineTo(18, -20 + r * 7);
-          ctx.strokeStyle = "rgba(255,255,255,0.14)";
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = lace;
-        ctx.fillRect(-19, 2, 38, 6);
-
-        ctx.strokeStyle = "#0b090c";
-        ctx.lineWidth = 4.5;
-        ctx.beginPath();
-        ctx.moveTo(-42, 22);
-        ctx.lineTo(14, 4);
-        ctx.stroke();
-        ctx.strokeStyle = lace;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.moveTo(-42, 22);
-        ctx.lineTo(-34, 19);
-        ctx.stroke();
-
-        ctx.fillStyle = armorDark;
-        ctx.strokeStyle = lace;
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(-35, -26, 15, 24);
-        ctx.strokeRect(-35, -26, 15, 24);
-        ctx.beginPath();
-        ctx.moveTo(-35, -18); ctx.lineTo(-20, -18);
-        ctx.moveTo(-35, -10); ctx.lineTo(-20, -10);
-        ctx.stroke();
-        ctx.fillRect(20, -26, 15, 24);
-        ctx.strokeRect(20, -26, 15, 24);
-        ctx.beginPath();
-        ctx.moveTo(20, -18); ctx.lineTo(35, -18);
-        ctx.moveTo(20, -10); ctx.lineTo(35, -10);
-        ctx.stroke();
-
-        ctx.fillStyle = "#0b090b";
-        ctx.fillRect(-11, -43, 22, 16);
-        ctx.strokeStyle = lace;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(-7, -33); ctx.lineTo(7, -33);
-        ctx.stroke();
-        ctx.fillStyle = lace;
-        ctx.fillRect(-7, -40, 4, 2);
-        ctx.fillRect(3, -40, 4, 2);
-
-        ctx.fillStyle = armorDark;
-        ctx.strokeStyle = lace;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(-22, -32);
-        ctx.lineTo(-16, -50);
-        ctx.lineTo(16, -50);
-        ctx.lineTo(22, -32);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(0, -47, 17, Math.PI, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = "#fde047";
-        ctx.lineWidth = 3.2;
-        ctx.beginPath();
-        ctx.moveTo(-4, -58);
-        ctx.quadraticCurveTo(-20, -82, -30, -64);
-        ctx.moveTo(4, -58);
-        ctx.quadraticCurveTo(20, -82, 30, -64);
-        ctx.stroke();
-
-        ctx.strokeStyle = bladeColor;
-        ctx.lineCap = "round";
-        if (pose === "slash") {
-          ctx.lineWidth = 7;
-          ctx.beginPath();
-          ctx.moveTo(-18, -56);
-          ctx.quadraticCurveTo(46, -42, 92, 6);
-          ctx.stroke();
-          ctx.lineWidth = 2.5;
-          ctx.strokeStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.moveTo(-10, -46);
-          ctx.quadraticCurveTo(42, -30, 86, 6);
-          ctx.stroke();
-        } else if (pose === "draw") {
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(6, 6);
-          ctx.lineTo(26, 2);
-          ctx.stroke();
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.arc(12, 5, 4, 0, Math.PI * 2);
-          ctx.fill();
-        } else if (pose === "recoil") {
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(8, 12);
-          ctx.lineTo(36, 48);
-          ctx.stroke();
+      if (p1Early && p2Early) {
+        reason = "Both false-started!";
+      } else if (p1Early) {
+        winner = "p2";
+        reason = "P1 false-started!";
+      } else if (p2Early) {
+        winner = "p1";
+        reason = "P2 false-started!";
+      } else if (p1Cut !== null && p2Cut !== null) {
+        if (p1Cut < p2Cut) {
+          winner = "p1";
+          reason = `P1 faster (${p1Cut - goAt}ms vs ${p2Cut - goAt}ms)`;
+        } else if (p2Cut < p1Cut) {
+          winner = "p2";
+          reason = `P2 faster (${p2Cut - goAt}ms vs ${p1Cut - goAt}ms)`;
         } else {
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.moveTo(10, 6);
-          ctx.lineTo(44, -8);
-          ctx.stroke();
+          reason = "Exact tie!";
         }
-
-        ctx.restore();
+      } else {
+        return; // still waiting for the other cut
       }
 
-      function renderFrame(now) {
-        try {
-          if (!canvas || !ctx) return;
-          if (!canvas.width || !canvas.height) resizeCanvas();
+      if (winner === "p1") state.p1Score += 1;
+      if (winner === "p2") state.p2Score += 1;
+      state.winnerText = winner ? `${winner.toUpperCase()} WINS` : "DRAW";
+      updateHud();
+      setStatus(reason);
 
-          var ms = now || performance.now();
-          var t = ms * 0.001;
-          var dt = Math.min(0.05, Math.max(0.001, (ms - lastTime) / 1000));
-          lastTime = ms;
-
-          var theme = ARENA_THEMES[state.arena] || ARENA_THEMES.crimson;
-          ctx.save();
-          if (clash.active && clash.shake > 0.2) {
-            ctx.translate((Math.random() - 0.5) * clash.shake, (Math.random() - 0.5) * clash.shake);
-            clash.shake *= 0.88;
-          }
-
-          var sky = ctx.createLinearGradient(0, 0, 0, viewH);
-          sky.addColorStop(0, theme.skyTop);
-          sky.addColorStop(0.54, theme.skyMid);
-          sky.addColorStop(0.8, theme.skyLow);
-          sky.addColorStop(1, theme.ground);
-          ctx.fillStyle = sky;
-          ctx.fillRect(0, 0, viewW, viewH);
-
-          var sunX = viewW * 0.5;
-          var sunY = viewH * 0.34;
-          var sunR = Math.min(viewW, viewH) * (0.16 + Math.sin(t * 0.9) * 0.008);
-          ctx.fillStyle = theme.sunGlow;
-          ctx.beginPath();
-          ctx.arc(sunX, sunY, sunR * 1.55, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = theme.sun;
-          ctx.beginPath();
-          ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = theme.mtnFar;
-          ctx.beginPath();
-          ctx.moveTo(0, viewH);
-          ctx.lineTo(0, viewH * 0.62);
-          ctx.lineTo(viewW * 0.22, viewH * 0.48);
-          ctx.lineTo(viewW * 0.46, viewH * 0.59);
-          ctx.lineTo(viewW * 0.72, viewH * 0.45);
-          ctx.lineTo(viewW, viewH * 0.6);
-          ctx.lineTo(viewW, viewH);
-          ctx.closePath();
-          ctx.fill();
-
-          drawToriiGate(viewW * 0.5, viewH * 0.72, Math.max(0.85, viewW / 440));
-
-          ctx.fillStyle = theme.mtnNear;
-          ctx.beginPath();
-          ctx.moveTo(0, viewH);
-          ctx.lineTo(0, viewH * 0.71);
-          ctx.lineTo(viewW * 0.3, viewH * 0.63);
-          ctx.lineTo(viewW * 0.62, viewH * 0.72);
-          ctx.lineTo(viewW * 0.88, viewH * 0.64);
-          ctx.lineTo(viewW, viewH * 0.73);
-          ctx.lineTo(viewW, viewH);
-          ctx.closePath();
-          ctx.fill();
-
-          drawBamboo(t);
-
-          ctx.fillStyle = theme.sunGlow;
-          ctx.globalAlpha = 0.22 + Math.sin(t * 2.2) * 0.06;
-          ctx.fillRect(0, viewH * 0.82, viewW, viewH * 0.18);
-          ctx.globalAlpha = 1;
-
-          ctx.fillStyle = theme.ember;
-          for (var i = 0; i < embers.length; i++) {
-            var em = embers[i];
-            em.y -= em.sp * dt;
-            if (em.y < -0.05) { em.y = 1.04; em.x = Math.random(); }
-            var ex = (em.x + Math.sin(t + em.drift) * 0.025) * viewW;
-            var ey = em.y * viewH;
-            ctx.beginPath();
-            ctx.arc(ex, ey, em.s, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          ctx.fillStyle = theme.petal;
-          for (var p = 0; p < petals.length; p++) {
-            var pt = petals[p];
-            pt.y += pt.sy * dt;
-            pt.x += pt.sx * dt;
-            if (pt.y > 1.05 || pt.x > 1.05) { pt.y = -0.04; pt.x = Math.random() * 0.8; }
-            ctx.save();
-            ctx.translate(pt.x * viewW, pt.y * viewH);
-            ctx.rotate(t * 1.4 + pt.ph);
-            ctx.beginPath();
-            ctx.ellipse(0, 0, pt.r, pt.r * 0.55, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
-
-          if (match.active) {
-            var scale = Math.max(0.84, Math.min(1.24, viewW / 420));
-            var slashNow = clash.active && (ms - clash.startMs) < CLASH_TOTAL_MS;
-            var breath = Math.sin(t * 3.1) * 2.5;
-            var p1Accent = state.equipped === "armor_steel" ? "#38bdf8" : "#e11d48";
-            var p2Accent = "#38bdf8";
-            var p1Blade = state.equipped === "blade_crimson" ? "#fb7185" : (state.equipped === "blade_sun" ? "#fde047" : "#fef3c7");
-            var p2Blade = "#e0f2fe";
-
-            var pose1 = "idle";
-            var pose2 = "idle";
-            if (match.phase === "countdown" || match.phase === "go") {
-              pose1 = "draw";
-              pose2 = "draw";
-            } else if (slashNow || match.phase === "summary") {
-              pose1 = clash.winner === "p1" ? "slash" : "recoil";
-              pose2 = clash.winner === "p2" ? "slash" : "recoil";
-            }
-
-            if (match.mode === "2p") {
-              ctx.strokeStyle = "rgba(245,196,81,0.34)";
-              ctx.beginPath();
-              ctx.moveTo(0, viewH * 0.5);
-              ctx.lineTo(viewW, viewH * 0.5);
-              ctx.stroke();
-
-              drawArmoredSamurai(viewW * 0.5, viewH * 0.34, scale, false, state.flip2P ? 180 : 0, pose2, p2Accent, p2Blade, clash.p2Flash, clash.p2Offset, -breath);
-              drawArmoredSamurai(viewW * 0.5, viewH * 0.77, scale, false, 0, pose1, p1Accent, p1Blade, clash.p1Flash, clash.p1Offset, breath);
-            } else {
-              drawArmoredSamurai(viewW * 0.31, viewH * 0.75, scale, false, 0, pose1, p1Accent, p1Blade, clash.p1Flash, clash.p1Offset, breath);
-              drawArmoredSamurai(viewW * 0.69, viewH * 0.75, scale, true, 0, pose2, p2Accent, p2Blade, clash.p2Flash, clash.p2Offset, -breath);
-            }
-
-            if (slashNow) {
-              var pr = (ms - clash.startMs) / CLASH_TOTAL_MS;
-              ctx.strokeStyle = "rgba(255, 251, 235, " + (1 - pr) + ")";
-              ctx.lineWidth = 9 * (1 - pr) + 1;
-              ctx.beginPath();
-              ctx.moveTo(viewW * 0.14, viewH * 0.66);
-              ctx.lineTo(viewW * 0.86, viewH * 0.44);
-              ctx.stroke();
-
-              for (var s = 0; s < clash.sparks.length; s++) {
-                var sp = clash.sparks[s];
-                sp.x += sp.vx * dt;
-                sp.y += sp.vy * dt;
-                sp.life = Math.max(0, sp.life - dt * 1.45);
-                ctx.fillStyle = "rgba(253, 224, 71, " + sp.life + ")";
-                ctx.fillRect(viewW * 0.5 + sp.x, viewH * 0.56 + sp.y, 4, 4);
-              }
-            }
-          }
-          ctx.restore();
-        } catch (err) {
-          showCrash(err && err.message ? err.message : "Render fault", "renderFrame", 0);
-        }
-        requestAnimationFrame(renderFrame);
+      if (state.p1Score >= TARGET_WINS || state.p2Score >= TARGET_WINS) {
+        state.phase = "done";
+        els.cutBtn.style.display = "none";
+        els.afterMatchRow.style.display = "flex";
+        setStatus(`Match over: ${state.p1Score >= TARGET_WINS ? "P1" : "P2"} takes Best-of-5.`);
+        return;
       }
 
-      /* Immediate synchronous first frame + RAF loop */
-      resizeCanvas();
-      refreshUI();
-      syncZones();
-      renderFrame(performance.now());
-    })();
+      state.round += 1;
+      if (state.mode !== "online") {
+        state.localTimer = setTimeout(() => scheduleLocalRound(), 1600);
+      }
+    }
+
+    function scheduleLocalRound() {
+      state.p1Cut = null;
+      state.p2Cut = null;
+      state.winnerText = "";
+      state.phase = "hold";
+      els.cutBtn.classList.remove("go");
+      els.cutBtn.disabled = false;
+      updateHud();
+
+      const delay = 1100 + Math.floor(Math.random() * 1800);
+      state.goAt = Date.now() + delay;
+      setStatus("Wait for green / CUT NOW! (In 2P mode, tap CUT for P1 then P2)");
+
+      state.localTimer = setTimeout(() => {
+        if (state.phase !== "hold") return;
+        state.phase = "go";
+        els.cutBtn.classList.add("go");
+        playTone(920, 0.1, "square");
+        if (state.mode === "ai") {
+          const aiDelay = 190 + Math.floor(Math.random() * 230);
+          state.aiTimer = setTimeout(() => {
+            if (state.phase === "go" && state.p2Cut === null) {
+              state.p2Cut = Date.now();
+              finishRound(state.p1Cut, state.p2Cut, state.goAt);
+            }
+          }, aiDelay);
+        }
+      }, delay);
+    }
+
+    async function syncOnlineRoom() {
+      const room = await fbRequest(state.code, "GET");
+      if (!room) return;
+
+      state.p1Score = room.p1Score || 0;
+      state.p2Score = room.p2Score || 0;
+      state.round = room.round || 1;
+      state.goAt = room.goAt || 0;
+      updateHud();
+
+      if (!room.guestReady) {
+        state.phase = "waiting";
+        els.cutBtn.disabled = true;
+        setStatus(`Share code ${state.code} with your friend.`);
+        return;
+      }
+
+      // Host starts or advances round when both cuts are in (or reset)
+      if (state.role === "p1" && (!room.goAt || (room.p1Cut && room.p2Cut && room.phase === "resolved"))) {
+        if (state.p1Score < TARGET_WINS && state.p2Score < TARGET_WINS) {
+          const nextRound = room.goAt ? (room.round || 1) + 1 : 1;
+          await fbRequest(state.code, "PATCH", {
+            round: nextRound,
+            goAt: Date.now() + 1400 + Math.floor(Math.random() * 1600),
+            p1Cut: null,
+            p2Cut: null,
+            phase: "hold"
+          });
+          return;
+        }
+      }
+
+      const now = Date.now();
+      if (room.phase === "done" || state.p1Score >= TARGET_WINS || state.p2Score >= TARGET_WINS) {
+        state.phase = "done";
+        els.cutBtn.style.display = "none";
+        els.afterMatchRow.style.display = "flex";
+        setStatus(`Match over: ${state.p1Score >= TARGET_WINS ? "P1" : "P2"} wins.`);
+        return;
+      }
+
+      if (room.p1Cut && room.p2Cut) {
+        state.phase = "resolved";
+        finishRound(room.p1Cut, room.p2Cut, room.goAt);
+        return;
+      }
+
+      if (room.goAt && now >= room.goAt) {
+        if (state.phase !== "go") playTone(920, 0.1, "square");
+        state.phase = "go";
+        els.cutBtn.classList.add("go");
+        els.cutBtn.disabled = false;
+      } else {
+        state.phase = "hold";
+        els.cutBtn.classList.remove("go");
+        els.cutBtn.disabled = false;
+      }
+    }
+
+    els.createRoomBtn.addEventListener("click", async () => {
+      const code = randomCode();
+      const ok = await fbRequest(code, "PUT", {
+        hostReady: true,
+        guestReady: false,
+        round: 1,
+        p1Score: 0,
+        p2Score: 0,
+        goAt: 0,
+        p1Cut: null,
+        p2Cut: null,
+        phase: "waiting"
+      });
+      if (!ok) return setStatus("Could not create room. Check internet.");
+      state.mode = "online";
+      state.role = "p1";
+      state.code = code;
+      els.roomCodeInput.value = code;
+      enterArena();
+      clearTimers();
+      state.pollId = setInterval(syncOnlineRoom, 220);
+      syncOnlineRoom();
+    });
+
+    els.joinRoomBtn.addEventListener("click", async () => {
+      const code = els.roomCodeInput.value.trim().toUpperCase();
+      if (code.length !== 4) return setStatus("Enter a 4-character room code.");
+      const room = await fbRequest(code, "GET");
+      if (!room) return setStatus("Room not found.");
+      await fbRequest(code, "PATCH", { guestReady: true });
+      state.mode = "online";
+      state.role = "p2";
+      state.code = code;
+      enterArena();
+      clearTimers();
+      state.pollId = setInterval(syncOnlineRoom, 220);
+      syncOnlineRoom();
+    });
+
+    els.soloAiBtn.addEventListener("click", () => {
+      clearTimers();
+      state.mode = "ai";
+      state.role = "p1";
+      state.round = 1;
+      state.p1Score = 0;
+      state.p2Score = 0;
+      enterArena();
+      scheduleLocalRound();
+    });
+
+    els.twoPlayerBtn.addEventListener("click", () => {
+      clearTimers();
+      state.mode = "local";
+      state.role = null;
+      state.round = 1;
+      state.p1Score = 0;
+      state.p2Score = 0;
+      enterArena();
+      scheduleLocalRound();
+    });
+
+    els.cutBtn.addEventListener("click", async () => {
+      const now = Date.now();
+      if (state.mode === "online") {
+        els.cutBtn.disabled = true;
+        const patch = state.role === "p1" ? { p1Cut: now } : { p2Cut: now };
+        await fbRequest(state.code, "PATCH", patch);
+        setStatus("Cut sent! Waiting for opponent...");
+        return;
+      }
+      if (state.mode === "ai") {
+        if (state.p1Cut === null) {
+          state.p1Cut = now;
+          finishRound(state.p1Cut, state.p2Cut ?? now + 9999, state.goAt);
+        }
+        return;
+      }
+      if (state.mode === "local") {
+        if (state.p1Cut === null) {
+          state.p1Cut = now;
+          setStatus("P1 cut locked! P2 tap CUT!");
+        } else if (state.p2Cut === null) {
+          state.p2Cut = now;
+          finishRound(state.p1Cut, state.p2Cut, state.goAt);
+        }
+      }
+    });
+
+    els.rematchBtn.addEventListener("click", async () => {
+      state.p1Score = 0;
+      state.p2Score = 0;
+      state.round = 1;
+      state.winnerText = "";
+      els.afterMatchRow.style.display = "none";
+      els.cutBtn.style.display = "block";
+      if (state.mode === "online") {
+        await fbRequest(state.code, "PATCH", {
+          p1Score: 0,
+          p2Score: 0,
+          round: 1,
+          goAt: Date.now() + 1400,
+          p1Cut: null,
+          p2Cut: null,
+          phase: "hold"
+        });
+      } else {
+        scheduleLocalRound();
+      }
+    });
+
+    els.leaveBtn.addEventListener("click", backToLobby);
+
+    els.rewardBtn.addEventListener("click", () => {
+      const cap = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      if (cap && typeof cap.showRewardVideoAd === "function") {
+        cap.showRewardVideoAd().catch(() => {});
+      } else {
+        setStatus(`Test Rewarded Ad simulated (${ADMOB_CONFIG.isTesting ? "TEST MODE" : "LIVE"}).`);
+      }
+    });
+
+    els.adLabel.textContent = ADMOB_CONFIG.isTesting ? "AdMob TEST mode active" : "AdMob LIVE mode";
   </script>
 </body>
 </html>
