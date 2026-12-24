@@ -1002,6 +1002,10 @@
       var tapCount = 0;
       var errorCount = 0;
 
+      /* AdMob test IDs (swap to production IDs only after verification) */
+      var ADMOB_REWARDED_TEST_ID = "ca-app-pub-3940256099942544/5224354917";
+      var admobInitialized = false;
+
       /* Crash & rejection guard */
       function showCrash(msg, src, line) {
         errorCount += 1;
@@ -1024,19 +1028,6 @@
         var r = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Promise rejection";
         showCrash(r, "promise", 0);
       });
-
-      /* Native WebView bridge + WebSocket-ready online room hook */
-      if (!window.OneCutBridge) {
-        window.OneCutBridge = {
-          version: "v27",
-          wsUrl: "",
-          isNativeAdAvailable: false,
-          notify: function () {},
-          showRewardedAd: function (_placement, onReward) {
-            runSimulatedRewardedAd(onReward);
-          }
-        };
-      }
 
       /* Constants (Best of 5) */
       var WIN_TARGET = 3;
@@ -1451,7 +1442,7 @@
         syncZones();
       }
 
-      /* Simulated 2-second Rewarded Ad Fallback */
+      /* Simulated 2-second Rewarded Ad Fallback (used only in non-AdMob web preview) */
       function runSimulatedRewardedAd(onReward) {
         if (match.adBusy) return;
         match.adBusy = true;
@@ -1481,6 +1472,108 @@
           }
         }
         step();
+      }
+
+      /* Native WebView bridge + Capacitor AdMob rewarded ad loader */
+      function getAdMobPlugin() {
+        var cap = window.Capacitor;
+        if (!cap) return null;
+        if (cap.Plugins && cap.Plugins.AdMob) return cap.Plugins.AdMob;
+        if (typeof cap.isNativePlatform === "function" && cap.isNativePlatform() && cap.registerPlugin) {
+          try {
+            return cap.registerPlugin("AdMob");
+          } catch (_e) {}
+        }
+        return null;
+      }
+
+      async function showAdMobRewardedAd(onReward) {
+        var AdMob = getAdMobPlugin();
+        if (!AdMob || typeof AdMob.prepareRewardVideoAd !== "function" || typeof AdMob.showRewardVideoAd !== "function") {
+          runSimulatedRewardedAd(onReward);
+          return;
+        }
+        if (match.adBusy) return;
+        match.adBusy = true;
+        showToast("Loading test ad...");
+
+        var earned = false;
+        var settled = false;
+        var rewardSub = null;
+        var dismissSub = null;
+        var failSub = null;
+
+        async function cleanup() {
+          var subs = [rewardSub, dismissSub, failSub];
+          for (var i = 0; i < subs.length; i++) {
+            if (subs[i] && typeof subs[i].remove === "function") {
+              try { await subs[i].remove(); } catch (_e) {}
+            }
+          }
+        }
+
+        function finish(grant) {
+          if (settled) return;
+          settled = true;
+          match.adBusy = false;
+          cleanup();
+          if (grant && typeof onReward === "function") {
+            onReward();
+          } else if (!grant) {
+            showToast("Ad closed before reward");
+          }
+        }
+
+        try {
+          if (!admobInitialized && typeof AdMob.initialize === "function") {
+            await AdMob.initialize({ initializeForTesting: true });
+            admobInitialized = true;
+          }
+
+          if (typeof AdMob.addListener === "function") {
+            rewardSub = await AdMob.addListener("onRewardedVideoAdReward", function () {
+              earned = true;
+            });
+            dismissSub = await AdMob.addListener("onRewardedVideoAdDismissed", function () {
+              finish(earned);
+            });
+            failSub = await AdMob.addListener("onRewardedVideoAdFailedToLoad", function () {
+              finish(false);
+            });
+          }
+
+          await AdMob.prepareRewardVideoAd({
+            adId: ADMOB_REWARDED_TEST_ID,
+            isTesting: true
+          });
+          await AdMob.showRewardVideoAd();
+
+          setTimeout(function () {
+            if (!settled) finish(earned);
+          }, 120000);
+        } catch (_err) {
+          settled = true;
+          match.adBusy = false;
+          await cleanup();
+          showToast("Ad unavailable — playing preview");
+          runSimulatedRewardedAd(onReward);
+        }
+      }
+
+      if (!window.OneCutBridge) {
+        window.OneCutBridge = {
+          version: "v27",
+          wsUrl: "",
+          isNativeAdAvailable: false,
+          notify: function () {},
+          showRewardedAd: function (_placement, onReward) {
+            showAdMobRewardedAd(onReward);
+          }
+        };
+      } else if (typeof window.OneCutBridge.showRewardedAd !== "function") {
+        window.OneCutBridge.showRewardedAd = function (_placement, onReward) {
+          showAdMobRewardedAd(onReward);
+        };
       }
 
       function grantExtraLife() {
@@ -1825,7 +1918,7 @@
               grantExtraLife();
             });
           } else {
-            runSimulatedRewardedAd(grantExtraLife);
+            showAdMobRewardedAd(grantExtraLife);
           }
         } else if (act === "nextRoundOrRematch") {
           var s = match.lastSummary;
